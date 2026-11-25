@@ -184,6 +184,61 @@ My personal notebook, mental models, and cheat sheets as I transition from Pytho
   - `continue;`: Moves directly to the end of the loop body. *In a `for` loop, `continue` jumps to the increment statement (`++i`) before re-evaluating the condition.*
   - **Python Equivalent:** `break` and `continue`.
 
+### 2.7 Functions
+- **Functions:** They have reusable chunk of code. Can be called according to use. (If you don't know function you are doomed). 
+  - *Syntax*:
+    ```
+    <data_type> <name_of_function> (<arguments>) {
+      <body>
+    }
+    ```
+  - *Example*:
+    ```cpp
+    #include <cstdint>
+    #include <iostream>
+
+    std::int64_t compute_lcm(std::int64_t a, std::int64_t b) {
+        std::int64_t gcd{compute_gcd(a, b)};
+
+        if (gcd == 0) {
+            std::cout << "The GCD comes to be 0 somehow." << '\n';
+            return 0;
+        }
+
+        return (a / gcd) * b;
+    }
+    ```
+
+- **Key Difference & Terms:** Some key terms and how similar key terms differ.
+  - **Declaration (prototype) vs. Definition:**  
+    `std::int64_t factorial(int n);` tells the compiler the that some function like this exists, like declaring a variable hence declaration. So you can call it before its body appears (before defined).  
+    `std::int64_t factorial(int n) { ... }` is the actual implementation or the body of the function. It is like defining the work of a function hence defining.  
+  - *Parameters* are the variables in the function header (or in the declaration) (`int n`). *Arguments* are the values/expressions you pass when called (`factorial(5)`).
+  - `void` functions return nothing and can exit early with bare `return;`.Non-void functions **must** return a value on every possible execution path (falling off the end without `return` is Undefined Behavior in C++).
+  - Calling `foo(x)` copies `x`'s value into a new parameter variable in foo's stack frame, i.e., in the "function's namespace" (or local scope) a new variable x is created which has the value of `x`. Changing the value of `x` within the function never changes the variable outside.
+
+
+- **``:** 
+
+- **``:** 
+
+- **``:** 
+
+- **``:** 
+
+- **``:** 
+
+- **``:** 
+
+- **``:** 
+
+- **``:** 
+
+- **``:** 
+
+- **``:** 
+
+
 ---
 
 ## 3. Personal Gotchas & "Aha!" Moments

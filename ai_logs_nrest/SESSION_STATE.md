@@ -1,12 +1,13 @@
 # Phase 3: Block 1 (C++) Session State
 
 - **Current Chat:** Chat 3 of 4 (In Progress)
-- **Current Checkpoint:** Opening Fixes + P3-5 (Functions in Depth & Port p13)
+- **Current Checkpoint:** P3-6 (Modular Code, Build Tooling & Scope)
 - **Checkpoints Done:**
   - P3-1 (CPP-01, CPP-02, Cold-Write Sum, Verification 7/7)
   - P3-2 (CPP-03, CPP-04 part 1, CPP-05, Narrowing Catch, Types Demo, Verification 7/7)
   - P3-3 (CPP-04 part 2, CPP-06, Wraparound & Modulo Demo, Verification 7/7)
   - P3-4 (CPP-07, Ports: p12 GCD/LCM, p02 Prime Check, p09 Fibonacci, Cold-Write GCD, Verification 7/7)
+  - P3-5 (CPP-08 part 1, Fixed p12/p02/p09 under UBSan, Port p13 Factorial/nPr/nCr, Verification 7/7)
 - **Atoms Achieved:**
   - CPP-01: Compilation pipeline (preprocess, compile, assemble, link), manual link with `g++ -c`, GCC verification.
   - CPP-02: `main()`, statements, `#include <iostream>`, `std::cout`, `std::cin`, cold-write sum program.

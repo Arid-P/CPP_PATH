@@ -129,3 +129,30 @@ Record of atomic verification questions, verbatim student answers, grading, and 
 
 
 
+
+---
+
+## Checkpoint P3-5 Verification (Functions in Depth & Port p13)
+
+### Statements:
+1. A function declaration (prototype) such as `std::int64_t factorial(std::int32_t x);` allows `main()` to call `factorial` before its definition appears, and the parameter name `x` in the prototype is optional.
+2. In C++, if a non-`void` function reaches its closing brace `}` without executing a `return` statement, the compiler automatically returns `0` for integer return types.
+3. Inside a `void` function, a bare `return;` statement (with no value) is valid and immediately returns control to the caller.
+4. In `std::int64_t factorial(std::int32_t x)`, `x` is the *actual argument*, while `n` in the call `factorial(n)` is the *formal parameter*.
+5. Because C++ uses pass-by-value by default, executing `x--` inside `factorial(std::int32_t x)` modifies `n` in `main()` as well.
+6. With `std::int64_t`, `20!` fits cleanly within signed 64-bit limits, whereas `21!` causes signed integer overflow (Undefined Behavior).
+7. A function's prototype and its definition may specify different return types as long as their names and parameter lists match.
+
+### Student Answers (Verbatim):
+`t, f, t, f, f, t, f`
+
+### Grading & Notes:
+- **Statement 1:** Correct.
+- **Statement 2:** Correct. (Reaching the end of a non-`void` function without `return` is Undefined Behavior).
+- **Statement 3:** Correct.
+- **Statement 4:** Correct. (`x` is the formal parameter; `n` at the call site is the actual argument).
+- **Statement 5:** Correct. (Pass-by-value copies the argument into the callee's stack frame).
+- **Statement 6:** Correct. (`20! = 2432902008176640000` fits in `std::int64_t`; `21!` overflows).
+- **Statement 7:** Correct. (Prototype and definition must have matching return types and parameter lists).
+
+**Result:** 7 / 7 Correct (100%). Checkpoint P3-5 verified.
