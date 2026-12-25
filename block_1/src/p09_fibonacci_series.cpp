@@ -47,9 +47,9 @@ int main() {
 
     if (n <= 0) {
         std::cout << "The number must be a posiive integer" << '\n';
-    } else if (n >= 92) {
-        std::cout << "Can only show first 93 terms" << '\n';
-        first_n_terms(92);
+    } else if (n >= 91) {
+        std::cout << "Can only show first 91 terms" << '\n';
+        first_n_terms(91);
     } else {
         first_n_terms(n);
     }

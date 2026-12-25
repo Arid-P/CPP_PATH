@@ -1,7 +1,7 @@
 # Phase 3: Block 1 (C++) Session State
 
-- **Current Chat:** Chat 3 of 4 (In Progress)
-- **Current Checkpoint:** P3-6 (Modular Code, Build Tooling & Scope)
+- **Current Chat:** Chat 4 (In Progress)
+- **Current Checkpoint:** P3-6 / 3.1 Finish (`CPP-09`, `CPP-10`, `CPP-11`)
 - **Checkpoints Done:**
   - P3-1 (CPP-01, CPP-02, Cold-Write Sum, Verification 7/7)
   - P3-2 (CPP-03, CPP-04 part 1, CPP-05, Narrowing Catch, Types Demo, Verification 7/7)
@@ -12,13 +12,16 @@
   - CPP-01: Compilation pipeline (preprocess, compile, assemble, link), manual link with `g++ -c`, GCC verification.
   - CPP-02: `main()`, statements, `#include <iostream>`, `std::cout`, `std::cin`, cold-write sum program.
   - CPP-03: Variable definitions, brace initialization, narrowing conversion rejection, naming conventions.
-  - CPP-04 Part 1: Fundamental types (`bool`, `char`, `int`, `unsigned int`, `double`), `sizeof` hardware reporting, `char` as small integer with ASCII mapping and `static_cast<int>`.
-  - CPP-04: Fundamental types (`bool`, `char`, `int`, `unsigned int`, `double`), `sizeof` hardware reporting, `char` as small integer with ASCII mapping and `static_cast<int>`, fixed-width integer types (`<cstdint>`), unsigned modular wraparound vs. signed integer overflow as Undefined Behavior (UB), `uint8_t` character stream formatting. (Pending: fix signed-overflow bugs in p12/p02/p09 + retest).
+  - CPP-04: Fundamental types (`bool`, `char`, `int`, `unsigned int`, `double`), `sizeof` hardware reporting, `char` as small integer with ASCII mapping and `static_cast<int>`, fixed-width integer types (`<cstdint>`), unsigned modular wraparound vs. signed integer overflow as Undefined Behavior (UB), `uint8_t` character stream formatting.
   - CPP-05: Immutability semantics (`const` runtime immutability vs `constexpr` compile-time evaluation).
   - CPP-06: Arithmetic operators, truncation toward zero in integer division vs Python floor division, dividend-signed modulo vs Python divisor-signed modulo, prefix vs postfix increment (`++x` vs `x++`), comparison operators, logical short-circuiting.
   - CPP-07: Control flow (`if`/`else if`/`else`, `switch` on integral values which may be compiled to a jump table and fallthrough behavior, `while`, `do-while`, `for` loop with block-scoped counter, `break`, `continue`), user-defined functions with `void`, `int`, `bool` return types.
-- **Atoms Partial:** None (CPP-04 `[x]` cleared after 2/2 retest)
+  - CPP-08 (Part 1): Single-file functions, declarations/prototypes vs definitions, parameters vs arguments, pass-by-value semantics.
+- **Atoms Deferred:**
+  - CPP-08B (Multi-file `.h`/`.cpp`, include guards, `Makefile`, `multi_file_demo/`): Deferred to end of Block 1 (`D41`).
+- **Atoms Active (`3.1` Finish):** `CPP-09` (Scope & Lifetime), `CPP-10` (Arrays & `std::vector` + ports `p14`, `p06`), `CPP-11` (Strings + port `p18`).
+- **Atoms Partial:** None
 - **Q&A File:** `ai_logs_nrest/qna_and_verification_bank.md`
-- **Reported Student Hours:** 6.0 hrs total (Chat 1: 2.0 hrs, Chat 2: 4.0 hrs)
-- **Next Checkpoint:** P3-5 = CPP-08 part 1 + fix p12/p02/p09 + port p13; P3-6 = CPP-08 part 2 (.h/.cpp, include guards, Makefile) + CPP-09; P3-7 = CPP-10, CPP-11 + ports p14, p06, p18; pass-by-reference = CPP-14 (Block 2), not now.
-- **Open Issues:** 3 signed-overflow bugs in p12, p02, p09 to be fixed by learner at start of Chat 3.
+- **Reported Student Hours:** 8.0 hrs total (Chat 1: 2.0 hrs, Chat 2: 4.0 hrs, Chat 3: 2.0 hrs)
+- **Next Checkpoint:** Cleanup parity check (`p13` `diff -u` + commit/push) -> `CPP-09` -> `CPP-10` (`p14`, `p06`) -> `CPP-11` (`p18`) -> `3.1` Gate.
+- **Open Issues:** Complete `p13` `diff -u` parity check and commit/push cleanup before starting `CPP-09`.

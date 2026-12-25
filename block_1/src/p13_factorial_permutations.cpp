@@ -37,8 +37,10 @@ int main() {
     std::cout << "Enter r (items chosen, 0 <= r <= n): ";
     std::cin >> r;
 
+    std::int64_t nCr{0}, nPr{0};
+
     if (n < 0 || r < 0) {
-        std::cout << "The intgers must be positive integers!" << '\n';
+        std::cout << "Invalid inputs! Ensure n >= 0 and 0 <= r <= n." << '\n';
         return 0;
     } else if (n < r) {
         std::cout << "n cannot be less than r." << '\n';
@@ -47,18 +49,21 @@ int main() {
         std::cout << "Cannot compute factorial of variables greater than 20" << '\n';
         return 0;
     } else if (n == 0 || r == 0) {
-        std::cout << "nCr: 1 \nnPr: 1" << '\n';
-        return 0;
+        nCr = 1;
+        nPr = 1;
     }
 
     std::int64_t fact_n{factorial(n)}, fact_r{factorial(r)};
-    std::int64_t nCr{compute_nCr(n, r)}, nPr{compute_nPr(n, r)};
+    if (nCr == 0 || nPr == 0) {
+        nCr = compute_nCr(n, r);
+        nPr = compute_nPr(n, r);
+    }
 
     std::cout << '\n';
-    std::cout << "Factorial (" << n << "): " << fact_n << '\n';
-    std::cout << "Factorial (" << r << "): " << fact_r << '\n';
-    std::cout << "Combination C(" << n << ", " << r << "): " << nCr << '\n';
+    std::cout << "Factorial (" << n << "!): " << fact_n << '\n';
+    std::cout << "Factorial (" << r << "!): " << fact_r << '\n';
     std::cout << "Permutations P(" << n << ", " << r << "): " << nPr << '\n';
+    std::cout << "Combinations C(" << n << ", " << r << "): " << nCr << '\n';
 
     return 0;
 }
