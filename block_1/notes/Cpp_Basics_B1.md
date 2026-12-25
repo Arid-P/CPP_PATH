@@ -295,7 +295,236 @@ My personal notebook, mental models, and cheat sheets as I transition from Pytho
 
 - **`Include Guards (#ifndef / #define / #endif vs #pragma once)`:** `.h` were to protect from importing `.cpp` so only one definition of objects
 
-### 2.9 X
+### 2.9 Scope (Block, Global, `static`), Duration & Shadowing
+
+- **Variable's Properties:** Every variable in C++ has two separate properties enforced by the compiler:  
+  1. Scope (visibility): Where in the source code a name can be referenced.
+  2. Storage duration (lifetime): When the variable's memory is allocated and destroyed at runtime.
+
+- **Scope Creation & Auto Storage Duration:** In `C++` every `{ ... }` block creates it own block scope. SO `if`, `for`, etc have their own scopes unlike Python's `if`, `for`, `while`. . A variable defined inside `{ ... } `is visible only from its definition down to that block's closing `}` (compile-time rule), and has automatic storage duration by default. It is created when control reaches its definition and destroyed when control exits the closing `}`. E.g.
+    ```cpp
+    #include <iostream>
+
+    int main() {
+		int n{7};
+		if (int rem{n % 2}; rem == 0) {
+			std::cout << n << " even (rem=" << rem << ")\n";
+		} else {
+			std::cout << n << " odd (rem=" << rem << ")\n"; // rem still in scope in else
+		}
+		// rem is destroyed here
+		
+        for (int i{0}; i < 2; ++i) {
+            int count{0};      // created fresh on each iteration
+            ++count;
+            std::cout << i << ':' << count << '\n'; // prints 0:1 then 1:1
+        }
+        // std::cout << count; // COMPILE ERROR: 'count' was not declared in this scope
+        // std::cout << i;     // COMPILE ERROR: 'i' was not declared in this scope
+    }
+    ```  
+
+- **Variable shadowing:** If an inner `{ ... }` **declares** a new variable with the same name as an outer variable, then the inner one **hides** (shadows) **the outer one's value** temporarily inside the `{ .. }` (the inner name hides (shadows) the outer one inside the inner block without touching the outer variable's value). E.g.
+	```cpp
+	#include <iostream>
+
+    int main() {
+		int x{0};
+
+		if (0 == 0) {
+			int x{5}; // re declares x inside {} so it shadows the outer x
+			std::cout << x << '\n'; // displays 5
+		}
+		std::cout << x << '\n'; // displays 0 as the inner x's duration was finished
+	}
+	```
+
+- **`-Wshadow`:** Since shadowing is legal in C++ so even `-Wall -Wextra` stays silent. Hence, we use `-Wshadow` to catch it. E.g. if we run the above program with this flag we get:  
+	```txt
+	CPP_PATH/block_1/src on  main [!] 
+	❯ g++ -std=c++20 -Wall -Wextra -Wshadow r.cpp -o r && ./r
+	r.cpp: In function ‘int main()’:
+	r.cpp:7:21: warning: declaration of ‘x’ shadows a previous local [-Wshadow]
+		7 |                 int x{5}; // re declares x inside {} so it shadows the outer x
+		|                     ^
+	r.cpp:4:13: note: shadowed declaration is here
+		4 |         int x{0};
+		|             ^
+	5
+	0
+	```
+
+- **Global Variable:** A variable declared outside all functions (`int g_calls;` or `constexpr int kMax{100};`) has file scope and static storage duration (allocated before `main()` starts and destroyed after `main()` ends). Uninitialized `non-const` `globals` are zero-initialized automatically. Any function can silently read or overwrite a mutable global, creating hidden coupling and making functions unpredictable/hard to test. Use `constexpr` / `const` `globals` for read-only constants. E.g.:
+	```cpp
+	#include <iostream>
+
+	constexpr int kStep{2}; // safe read-only global (internal linkage)
+	int g_total;            // mutable global: zero-initialized to 0 (avoid!)
+
+	void bump() { g_total += kStep; } // silent side effect
+
+	int main() {
+		bump();
+		std::cout << g_total << '\n'; // 2
+	}
+	```
+
+- **`static` Keyword:** It simply splits the scope and duration of a variable. The scope of the variable remains same but the duration changes to until `main()` ends (static storage duration). Created and **initialized only once—the first time execution** reaches its definition (default-initialized to 0 if omitted). Survives across function calls until program exit (never reset on subsequent entries). Because the initializer runs only on the first call, passing a new argument on a later call will not re-initialize it. Also, mutable `static` locals make a function stateful/non-reentrant (same call, different output)
+	Examples:
+	```cpp
+	#include <iostream>
+
+	void tick() {
+		int auto_c{0};        // recreated & reset to 0 every call
+		static int stat_c{0}; // created & initialized to 0 ONCE
+		std::cout << ++auto_c << ' ' << ++stat_c << '\n';
+	}
+
+	int main() {
+		tick(); // 1 1
+		tick(); // 1 2
+		tick(); // 1 3
+		// auto_c resets to 0 every time while static persists
+	}
+	```
+	```cpp
+	#include <iostream>
+
+	int next_from(int start) {
+		static int val{start}; // runs ONLY on the first call!
+		return val++;
+	}
+
+	int main() {
+		std::cout << next_from(10) << '\n'; // 10 (val becomes 11)
+		std::cout << next_from(99) << '\n'; // 11 (99 is ignored; val becomes 12)
+	}
+	```
+
+	| Declaration | Scope (who can see it) | Storage Duration (lifetime) | Linkage |
+	| --- | --- | --- | --- |
+	| `int x{};` (inside `{}`) | Block `{}` only | Automatic (dies at `}`) | None |
+	| `static int s{};` (inside `{}`) | Block `{}` only | Static (lives across calls) | None |
+	| `static int g{};` (outside funcs) | This `.cpp` file | Static (entire program) | Internal (file-private) |
+	| `int g{};` (outside funcs) | This `.cpp` file + others | Static (entire program) | External (program-public) |
+
+- **`Linakge`:** Like scope is the answer to "Which lines in THIS `.cpp` file can see the name?", linkage is answer to **"Which lines in THIS `.cpp` file can see the name?"**. In C++, `const/constexpr` `globals` and `static` `globals` also have *internal linkage* — private to that `.cpp` file, whereas `non-const` `non-static` `globals` have *external linkage*
+
+> C++ quirk: the keyword static means two different things depending on where you write it: on a global, it restricts linkage to this file; on a local, it extends lifetime to the whole program.
+
+### 2.10 Arrays (C-Style, `std::array<T, N>`, `std::vector<T>`)
+
+- **Array:**  An array stores `N` values of one single type `T` back-to-back in contiguous memory (`0` to `N - 1`), so element `i` sits at `base_address + i * sizeof(T)` with zero extra pointer hops. Here negative indices are undefined behavior as they access the memory before the start of the array in RAM. In C++ several methods exist to define an array, but we prefer only 2 type mostly. 
+
+- **C-Style Array & Cons:** These are defined like how arrays are defined in C as suggested by the name.  
+	- Syntax: `<T> name[<N>]{default_value_if_any};`  
+	- Here `N` must be a compile-time constant (`constexpr`), runtime is not allowed.
+	- E.g.:  
+		- `int a[5];` → uninitialized garbage (never do this).
+		- `int a[5]{};` → `{0, 0, 0, 0, 0}` (all zeroed).
+		- `int a[5]{10, 20};` → {`10, 20, 0, 0, 0}` (unlisted tail zeroed).
+		- `int a[]{1, 2, 3};` → compiler deduces length `3`.  
+	- Disadvanatges:
+		1. No `.size()` member: It is a raw memory block, not an object.
+		2. Zero bounds checking: `a[5]` or `a[-1]` compiles silently and reads/corrupts adjacent memory (UB).
+		3. Pointer decay: Passing `a` into a function silently strips its length and turns it into a pointer. (NIGHTMARE!!!!!!)
+
+- **`std::array<T, N>` (`#include <array>`):** It wraps a fixed compile-time size `N` in a proper C++ object with **zero heap allocation / zero extra overhead**, does not decay when passed by value, and provides `.size()` and `.at()`.
+	- Syntax: `std::array<T, N> name{default_value_if_any}`
+	- E.g:
+		```cpp
+		#include <array>
+		#include <iostream>
+
+		int main() {
+			std::array<int, 3> a{1, 2, 3};
+			std::cout << a[1] << '\n';
+			std::cout << a[2] << '\n';
+			std::cout << a.size();
+		}
+		```
+
+- **`[]` vs `.at()` & `.size()`:** `arr[i]`is unchecked (fastest, silent UB if `i >= arr.size()`). `arr.at(i)` → bounds-checked at runtime (throws `std::out_of_range` if out of bounds). `.size()` returns unsigned `std::size_t`. `arr.size() - 1` when `size() == 0` wraps around to a huge unsigned number (`18446744073709551615`). `std::size_t `is the standard library's unsigned integer type for sizes, byte counts, and container indices (defined in `<cstddef>`, and automatically available when you include `<array>`, `<vector>`, `<string>`, or `<iostream>`). E.g.:
+	```cpp
+	#include <array>
+	#include <iostream>
+
+	int main() {
+		std::array<int, 3> a{1, 2, 3};
+		// std::cout << a[3] << '\n';    // UB (caught by -fsanitize=undefined)
+		std::cout << a.at(3) << '\n';    // throws std::out_of_range cleanly
+	}
+	```
+	```cpp
+	#include <array>
+	#include <iostream>
+
+	int main() {
+		std::array<int, 3> nums{4, 8, 12};
+		
+		for (int i{0}; i < nums.size(); ++i) { // no -Wsign-compare
+			std::cout << nums[i] << ' ';
+		}
+		std::cout << '\n';
+
+		for (std::size_t i{0}; i < nums.size(); ++i) { // no -Wsign-compare
+			std::cout << nums[i] << ' ';
+		}
+		std::cout << '\n';
+	}
+	```
+
+- **`std::vector<T>` (`#include <vector>`):** For a dynamic array (not fixed length). A **dynamic-size contiguous array**. Under the hood, a `std::vector` keeps a small 3-field header on the stack (pointer to heap storage, current `size`, allocated `capacity`) and stores elements contiguously on the heap so it can grow and shrink at runtime. 
+	- Syntax: 
+		1. `std::vector<T> name{default_values_if_any};` (curly braces `{}` favor the element-list constructor),
+		2. `std::vector<T> name(count_of_default_value, default_value);` (parentheses () call the count constructor).
+	- E.g.:
+		- `std::vector<int> a{};`  empty vector (size() == 0).
+		- `std::vector<int> b{10, 20, 30};` → 3 elements [10, 20, 30].
+		- `std::vector<int> c{5};` → 1 element [5] 
+		- `std::vector<int> d(5);` → 5 zero-initialized elements [0, 0, 0, 0, 0] 
+		- `std::vector<int> e(5, 9);` → 5 elements [9, 9, 9, 9, 9].
+
+- **Core Operations & Traps on `vector`:** 
+	- `.size()` → returns `std::size_t` (unsigned count).
+	- `.empty()` → returns `bool` (`true` when `size() == 0;`).
+	- `.push_back(val)` → appends `val` to the end (size increases by 1; C++ equivalent of Python `.append()`).
+	- `.pop_back()` → removes the last element and returns `void` (unlike Python .`pop()`, it does not return the popped value). 
+	- *Trap: calling .pop_back() on an empty vector is Undefined Behavior—always guard with if (!v.empty()).*
+	- `.at(i)` vs `[i]` → same rule as `std::array`.
+
+- **Value Range - `for`:** Use this we can visit every element cleanly with zero index math and zero `-Wsign-compare`. **Syntax:** `for (auto x : v)` (or `for (int x : v)`). This is strictly for reading (can you for others but don't). E.g.:
+	```cpp
+	#include <iostream>
+	#include <vector>
+
+	int main() {
+		std::vector<int> a{5, 6, 7, 8};  
+
+		a.push_back(99);          // [5, 6, 7, 8, 99]
+		a.pop_back();             // [5, 6, 7, 8] (returns void)
+		std::cout << a.size() << '\n'; // 4
+
+		for (auto x : a) { x *= 10; }                // modifies local copy only
+		for (std::size_t i{0}; i < a.size(); ++i) { a[i] += 1; } // modifies v
+		for (auto x : a) { std::cout << x << ' '; }      // prints: 2 3 4
+	}
+	```
+
+- **Pass-by-value**: Passing `std::vector<int> v` to a function copies the entire vector into the function's parameter. Mutating `v` inside that function leaves the caller's vector untouched — return a value or new vector instead. E.g.:
+	```cpp
+	#include <iostream>
+	#include <vector>
+
+	int main() {
+		std::vector<int> v{1, 2, 3};
+		for (auto x : v) { x *= 10; }                    // modifies local copy only
+		for (std::size_t i{0}; i < v.size(); ++i) { v[i] += 1; } // modifies v
+		for (auto x : v) { std::cout << x << ' '; }      // prints: 2 3 4
+	}
+	```
+
+### 2.11 X
 
 - **``:** 
 
@@ -307,8 +536,14 @@ My personal notebook, mental models, and cheat sheets as I transition from Pytho
 
 - **``:** 
 
+- **``:** 
 
-#### Random Bullshit Go (Copied and pasted AI response with slight tweak)
+- **``:** 
+
+- **``:** 
+
+---
+## Random Bullshit Go (Copied and pasted AI response with slight tweak)
 - `.cpp` (also `.cc`, `.cxx`): C++ implementation (source) files. You pass these to `g++ -c` to compile into `.o` files.
 
 - `.h`: Header file (inherited from C). Contains declarations only. Used by both C and C++ projects.
@@ -320,6 +555,12 @@ My personal notebook, mental models, and cheat sheets as I transition from Pytho
 - `#include "name"`: searches the current file's directory first, then falls back to system directories. Use for your own project headers (`"math_lib.h"`)
 
 - What `<iostream>` and `<cstdint>` actually are: They are standard library header files stored in your compiler's system include directory on disk (on Ubuntu with `g++ 15`, inside `/usr/include/c++/15/`). They are plain text headers just like your `.h` files — the C++ standard library simply omits `.h` from its header names. Their compiled implementations live in `libstdc++`, which `g++` links automatically during the link step.
+
+- **Stack vs. Heap (Physical Memory Model):**
+  - **The Stack (Fast, Fixed-Size, Automatic LIFO Scratchpad):** Every function call pushes a stack frame onto a contiguous strip of RAM (~8 MB on Linux). Regular locals (`int x{5};`, `std::array<int, 4> a{};`) live directly inside that frame. Allocating/freeing just moves a CPU stack-pointer register (virtually instant), **but** sizes must be known at compile time, variables die at `}`, and huge arrays (e.g., `std::array<int, 10'000'000>`) cause a stack overflow.
+  - **The Heap / Free Store (Large, Runtime-Resizable Pool):** A large RAM pool managed by the allocator. Slightly slower to allocate than stack space, **but** size can change at runtime and hold huge data safely.
+  - **How `std::vector<T>` uses both:** The tiny control header (24 bytes on 64-bit Linux: pointer to heap buffer + `size` + `capacity`) lives on the **stack**, while the actual elements live contiguously on the **heap**. When the `std::vector` exits its `{}` block, its destructor automatically frees the heap buffer.
+  - *Contrast:* `std::array<int, 4>` puts all 4 `int`s directly on the stack; `std::vector<int>(4)` puts a 24-byte handle on the stack pointing to 4 `int`s on the heap.
 
 ---
 
