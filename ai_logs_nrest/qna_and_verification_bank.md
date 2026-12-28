@@ -304,3 +304,64 @@ Record of atomic verification questions, verbatim student answers, grading, and 
 - **Retest 2:** Correct. (Uninitialized `static` locals are automatically zero-initialized once before first use, so it reliably prints `1 2`).
 
 **Result:** 2 / 2 Correct (100%). Atom `CPP-09` [x] cleared (`3.1` group `CPP-09`, `CPP-10`, `CPP-11` all `[x]`).
+
+
+---
+
+## `CPP-12` Verification Gate (`<fstream>` File I/O)
+
+### Statements:
+1. If `/tmp/app` executes `std::ifstream fin{"~/data.txt"};` while your shell `cwd` is `/home/hp/CPP_PATH`, C++ `<fstream>` automatically expands `~` to `/home/hp` and opens `/home/hp/data.txt`.
+2. Constructing `std::ifstream fin{"/tmp/missing.txt"};` creates an empty `/tmp/missing.txt` on disk if it does not already exist, just like `std::ofstream`.
+3. Opening an existing non-empty file with `std::ofstream fout{"/tmp/log.txt"};` (default mode) and exiting the scope without writing anything leaves `/tmp/log.txt`'s previous contents untouched.
+4. Opening a non-existent file with `std::ofstream fout{"/tmp/brand_new.txt", std::ios::app};` (while `/tmp` exists) still creates `/tmp/brand_new.txt` rather than failing.
+5. If `std::ifstream fin{"/tmp/nums.txt"};` opens successfully and a later `fin >> x` fails on `"abc"`, `fin.is_open()` still returns `true` while `static_cast<bool>(fin)` returns `false`.
+6. Calling `fout.open("/tmp/second.txt");` on an `std::ofstream` that already has `"/tmp/first.txt"` open automatically flushes and closes the first file before opening the second.
+7. Writing `"hello"` to `fout` (`std::ofstream`) and opening `std::ifstream fin` on the same path *before* `fout.close()` or `fout` leaving scope can cause `fin` to see an empty file because `"hello"` may still sit in `fout`'s RAM buffer.
+8. If `std::ifstream fin` fails to open a missing file and you run `while (!fin.eof()) { fin >> x; ... }`, the loop exits after `0` iterations because a failed open sets `eofbit`.
+
+### Student Answers (Verbatim):
+`f, f, f, t, t, f, t, f (5 mins)`
+
+### Grading & Notes:
+- **Statement 1:** Correct. (`False` — `~` is shell expansion, not OS/`<fstream>` path resolution; C++ looks for literal `./~/data.txt`).
+- **Statement 2:** Correct. (`False` — `std::ifstream` does not create missing files; it sets `failbit`).
+- **Statement 3:** Correct. (`False` — default `std::ios::out | std::ios::trunc` wipes existing content to 0 bytes immediately on open).
+- **Statement 4:** Correct. (`True` — `std::ios::app` creates the file if it does not exist, provided parent directory exists).
+- **Statement 5:** Correct. (`True` — `.is_open()` only tracks whether the file handle is open; `failbit` does not close the handle, whereas `static_cast<bool>(fin)` checks `!(failbit | badbit)`).
+- **Statement 6:** Correct. (`False` — calling `.open()` on an already-open stream fails unless `.close()` is called first).
+- **Statement 7:** Correct. (`True` — `std::ofstream` buffers writes in user-space RAM until flushed, `.close()`, or scope exit).
+- **Statement 8:** Correct. (`False` — failed open sets `failbit`, not `eofbit`, making `fin >> x` a no-op and causing `while (!fin.eof())` to loop infinitely).
+
+**Result:** 8 / 8 Correct (100% first pass). Atom `CPP-12` `[x]` cleared (`file_stats_summary.cpp` + 8/8 T/F).
+
+
+---
+
+## `CPP-13` Verification Gate (Warnings, Sanitizers & `gdb`)
+
+### Statements:
+1. Compiling C++ with `-Wall -Wextra` catches variable shadowing in inner `{}` blocks, whereas `-Wall` alone does not warn on comparing signed `int` with `std::vector::size()`.
+2. Compiling with `-g` embeds debug symbols (source filenames, line numbers, variable names) without adding runtime overflow or bounds checks.
+3. UBSan (`-fsanitize=undefined`) uses a shadow-memory map and redzones to catch heap buffer overflows like `v.data()[5]`, whereas ASan (`-fsanitize=address`) catches signed integer overflow (`INT_MAX + 1`).
+4. On Ubuntu's `g++` 15, `v[5]` aborted with a `libstdc++` assertion in `stl_vector.h` even under `-fsanitize=undefined` alone because the library's own bounds assertion ran before the raw pointer access.
+5. While paused inside a helper function (`frame #0`), typing `frame 1` resumes program execution until the helper returns to its caller.
+6. When paused at `int adj{clamp_delta(events[i], limit)};`, typing `s` steps into `std::vector::operator[]` first, and `finish` runs out of `operator[]` back to that line so the next `s` enters `clamp_delta`.
+7. You can set `watch bonus` for a local variable `bonus` inside `process_stream` at the `(gdb)` prompt *before* running `r`, and `gdb` watches it across the entire program lifetime.
+8. Setting `b 19 if i == 12` skips pausing on iterations `0` through `11` and breaks only when `i == 12` evaluates to true.
+
+### Student Answers (Verbatim):
+`ftftffft`
+`30 mins (total)`
+
+### Grading & Notes:
+- **Statement 1:** Correct. (`False` — neither `-Wall` nor `-Wextra` enables `-Wshadow`, and `-Wall` in C++ already enables `-Wsign-compare`).
+- **Statement 2:** Correct. (`True`).
+- **Statement 3:** Correct. (`False` — UBSan has no shadow map and checks expressions like signed overflow; ASan uses shadow memory/redzones to catch `v.data()[5]`).
+- **Statement 4:** Correct. (`True`).
+- **Statement 5:** Correct. (`False` — `frame 1` switches inspection scope only without resuming; `finish` resumes until return).
+- **Statement 6:** **Correct** *(adjusted after learner screencast proof)*. (On this Ubuntu `g++` 15 / `gdb` 17.1 toolchain, pressing `s` at `int adj{clamp_delta(events[i], limit)};` stepped straight into `clamp_delta` at line 5 without entering `std::vector::operator[]`; `finish` still applies whenever `s` enters a user-defined inner helper or non-skipped library frame.)
+- **Statement 7:** Correct. (`False` — local variables only exist while their function's stack frame is active).
+- **Statement 8:** Correct. (`True`).
+
+**Result:** 8 / 8 Correct (100% first pass — revised from 7/8 after screencast verification). Atom `CPP-13` `[x]` cleared.

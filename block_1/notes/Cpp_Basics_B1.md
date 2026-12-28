@@ -27,7 +27,7 @@ My personal notebook, mental models, and cheat sheets as I transition from Pytho
   - `-g`: Embeds debug symbols (source lines + variable names) for `gdb` and cleaner sanitizer tracebacks.
   - `-fsanitize=undefined`: Enables UBSan runtime checks (signed overflow, out-of-bounds access, etc.).
 
-- **`gdb` Quick Survival Sheet (`CPP-13` preview):**
+- **`gdb` Quick Survival Sheet (`CPP-13` preview):** <a id="#gdb_sheet"></a>
   - Launch: `gdb /tmp/<binary>` (or `gdb -tui /tmp/<binary>` for split source view; toggle TUI anytime with `tui enable` or `Ctrl+X` then `A`).
   - **Requires compiling with `-g`.** Like: `g++ -std=c++20 -Wall -Wextra -Wshadow -fsanitize=undefined` **`-g`** `block_1/src/p14_second_largest_in_list.cpp -o /tmp/p14 && /tmp/p14`
   - `b <line>` / `b <func>`: Set breakpoint (`info b` to list, `d <id>` to delete).
@@ -688,7 +688,91 @@ My personal notebook, mental models, and cheat sheets as I transition from Pytho
       std::string s{oss.str()}; // "45.2"
       ```
 
-### 2.12 X
+### 2.12 File I/O (`<fstream>`)
+
+- **`<fstream>`:** `std::cin` and `std::cout` (from `<iostream>`) read from and write to the terminal, so data disappears when the process exits. `<fstream>` provides file streams built on the exact same stream interface (`>>`, `<<`, `std::getline`):
+	- `std::ifstream` (input file stream): reads bytes/text from an existing file on disk.
+	- `std::ofstream` (output file stream): writes bytes/text to a file on disk (creating the file if needed, assuming the parent directory exists).
+  
+- **Opening a File:** There are 2 types based upon whether file path is known at declaration or not: 
+	1. **If known** we can use the **constructor*, it constructs the object and opens the file immediately. E.g. `std::ofstream fout{"/tmp/out.txt"}`.
+	1. **If Unknown** we can use the **constructor along with `.open()`*, in it, we first construct/declare the object and then open the file later. E.g. `std::ifstream fin; fin.open("/tmp/in.txt");`. We can use this when taking in the file path.
+
+- **Relative paths & `cwd`:** A relative path like `"data.txt"` is not resolved relative to your `.cpp` file or the compiled binary's location; the OS resolves it relative to the current working directory (`cwd`) of the shell that launched the process.
+
+- **Example for the above three points**:
+	1. ```cpp
+		std::ofstream fout{"/tmp/scores.txt"};
+		fout << 42 << '\n';
+		```
+	2. ```cpp
+		std::ifstream fin;
+		fin.open("/tmp/scores.txt");
+		```
+	3. *Relative path resolution:* If your shell `cwd` is `~/Programing-Workspace/CPP_PATH` and you run `/tmp/app.out` (app.out is the compiled machine code of `app.cpp`) which opens `"notes.txt"`, the OS looks for `~/Programing-Workspace/CPP_PATH/notes.txt` — **not** `/tmp/notes.txt.`
+
+- **Output Open Modes (`std::ios::trunc` vs `std::ios::app`):** `<fstream>` lets you pass an optional `openmode` flag (from `std::ios`, included via `<fstream>`) as the second argument to `std::ofstream` or `.open(...)` to control what happens if the target file already exists. Here the `ios` stands for input output stream.
+	1. **Default (`std::ios::trunc` — truncate):** If `/tmp/a.txt` already exists, its previous contents are erased immediately when the stream opens (shrunk to 0 bytes), before you write anything. If it doesn't exist, it is created. (Equivalent to Python's `"w"` mode.) `std::ofstream fout{"/tmp/a.txt"};` implicitly uses `std::ios::out | std::ios::trunc`.
+	2. **Append (`std::ios::app`):** s`td::ofstream fout{"/tmp/a.txt", std::ios::app};` preserves existing contents and writes all new output at the end of the file. If the file doesn't exist, it is still created. (Equivalent to Python's `"a"` mode.)
+
+- **Stream Failure Check:** In C++, `<fstream>` does not throw exceptions or crash by default when an open fails. Instead, it silently sets an internal error state (`failbit`) on the stream object. To protect from this we can either directly do `!fin` and `!fout` (`static_cast<bool>(fin)`) checks whether the stream has any error flag set (catching both failed opens and subsequent read/write/parse errors); or `fin.is_open()` checks strictly whether the OS file handler opened or not. E.g.:
+	```cpp
+	#include <fstream>
+	#include <iostream>
+
+	int main () {
+	std::ifstream fin{"/tmp/missing.txt"};
+		if (!fin) {
+			std::cerr << "Error: could not open input file\n";
+			return 1;
+		}
+
+		std::ofstream fout{"/tmp/no_such_dir/out.txt"};
+		if (!fout) {
+			std::cerr << "Error: could not open output file\n";
+			return 1;
+		}
+
+		return 0;
+	}
+	```
+
+- **RAII Close:** In C++, `fstream`s follow RAII (Resource Acquisition Is Initialization), the stream object owns the OS file handle, and the moment the variable leaves its `{ ... }` scope (or `return` runs), its destructor automatically flushes buffered bytes to disk and closes the file. You do not need `.close()` at the end of a function or block.
+
+- **Why still Explicit `.close()`:** It matters 2 simple cases, when 1 variable use 2 files, or when write then read.
+	1. Calling fout.open(`"b.txt"`) while `fout` is still attached to `"a.txt"` fails (`failbit` gets set) unless you call `fout.close()` first.
+	2. `std::ofstream` buffers writes in memory instead of straight to the OS file. If you write via `fout` and open a `std::ifstream` on that same file before `fout` has closed or flushed, the reader can see an empty or incomplete file.
+
+- **Read Loops:**When reading a file of unknown length, you want the loop to stop the moment no more valid items/lines remain. For this we have 3 methods but only 2 are good. 
+	1. **`while (!fin.eof())`**. It is more of a bug. `eofbit` does not peek ahead at the next unread byte. It only flips to true after a read operation tries to go past the end of the file and fails. Because of that lag, after reading the last valid token or line, fin.eof() is still false (especially when there is a trailing \n or whitespace). The loop enters one extra iteration, the read inside fails, and your loop body processes invalid/stale/zeroed data once too many times.
+	<br>So we put the read directly in the while condition.
+	2. **`while (fin >> x)`** (whitespace-delimited tokens: numbers, words)
+	3. **`while (std::getline(fin, line))`** (full lines, stripping `'\n'`) 
+	<br>Both `>>` and `std::getline` return the stream itself, which converts to true only if that read actually succeeded and false as soon as EOF or a parse error hits, guaranteeing the loop body never runs on a failed read.
+
+### 2.13 Debug basics
+
+- **Compiler Warning Flags:**
+	- `-Wall`: Turns on standard high-confidence warnings (uninitialized reads, missing return, `if (x = 5)` assignment-in-condition, unused locals). Despite the name, it does not turn on all GCC warnings.
+	- `-Wextra`: Adds warnings -Wall skips — notably `-Wsign-compare` (comparing signed `int` with unsigned `std::size_t`) and unused function parameters.
+	- `-Wshadow`: Not included in `-Wall` or `-Wextra`; warns when an inner variable/parameter shadows an outer one.
+
+- **`-g`:** Does not add runtime checks or change program behavior; it embeds DWARF debug info (file/line mappings and variable names/types) into the binary so `gdb` and sanitizers report exact source lines instead of raw memory addresses.
+
+- **Runtime Sanitizers:** Static compiler warnings cannot see runtime values — e.g., an out-of-bounds `v[idx]` or a signed overflow triggered by user input compiles with `0` warnings. Sanitizers instrument your binary with runtime checks (used during debugging/testing): 
+	1. **UBSan** (`-fsanitize=undefined`): Catches Undefined Behavior in language operations — signed integer overflow (`INT_MAX + 1`), division by zero, bad bit shifts, null/unaligned access, and out-of-bounds on fixed C-style arrays (`int a[3]`). Misses heap buffer overflows (like `std::vector::operator[]`) and use-after-free.
+	2. **ASan** (`-fsanitize=address`): Guards heap, stack, and global memory with redzones — catching s`td::vector out-of-bounds (v[5])`, buffer overflows, use-after-free, and memory leaks. Misses signed integer overflow and division by zero.
+	- You can combine both with `-fsanitize=undefined,address -g` (`-g` ensures the crash report prints exact file:line names instead of raw hex offsets).
+
+- **`gdb`:** See [`gdb` Cheatsheet](##gdb_sheet) for a basic introduction. Extra:
+	1. **`s` vs `n` + `finish`:** `n` steps over a function call; `s` steps into it. If you accidentally `s` into `std::vector` internals (or have seen enough of a `callee`), `finish` runs until the current function returns and pauses back in the caller.
+	2. **`bt` + `frame <k>` + `info locals`:** `bt` prints numbered call-stack frames (`#0 current function`, `#1 caller`, `#2 main`). `frame 1` switches `gdb`'s inspection scope to frame `#1` so `p <var>` and info locals inspect the caller's local variables without leaving the breakpoint.
+	3. **Conditional Breakpoints (`b <line> if <cond>`):** Only pauses when `<cond>` is true (e.g., `b 19 if i == 12`), skipping tedious loop iterations. You can also add a condition to an existing breakpoint: `condition <bp_id> <cond>`.
+	4. **Watchpoints (`watch <var>`):**Pauses the program at the exact line where `<var>`'s value changes in memory. For a local variable, first pause inside that function (so the variable exists on the stack), then set watch `<var>,` then c. (info b lists both breakpoints and watchpoints; `d <id>` deletes one.)
+
+- **``:**
+
+- **``:**
 
 - **``:**
 
@@ -697,7 +781,6 @@ My personal notebook, mental models, and cheat sheets as I transition from Pytho
 ---
 
 ## Random Bullshit Go (Copied and pasted AI response with slight tweak)
-
 - `.cpp` (also `.cc`, `.cxx`): C++ implementation (source) files. You pass these to `g++ -c` to compile into `.o` files.
 
 - `.h`: Header file (inherited from C). Contains declarations only. Used by both C and C++ projects.
@@ -710,7 +793,7 @@ My personal notebook, mental models, and cheat sheets as I transition from Pytho
 
 - What `<iostream>` and `<cstdint>` actually are: They are standard library header files stored in your compiler's system include directory on disk (on Ubuntu with `g++ 15`, inside `/usr/include/c++/15/`). They are plain text headers just like your `.h` files — the C++ standard library simply omits `.h` from its header names. Their compiled implementations live in `libstdc++`, which `g++` links automatically during the link step.
 
-- <a id="limits">`std::numeric_limits<T> (#include <limits>)` is a template utility that lets you ask the compiler for the exact limits of any numeric type `T` (`int, double, std::streamsize`, etc.). It is a bundle of ~20 different properties about type `T`, not a single number—so `::max()` picks which limit you want out of that bundle:
+- <a id="limits">`std::numeric_limits<T> (#include <limits>)`</a> is a template utility that lets you ask the compiler for the exact limits of any numeric type `T` (`int, double, std::streamsize`, etc.). It is a bundle of ~20 different properties about type `T`, not a single number—so `::max()` picks which limit you want out of that bundle:
   - `::max()` → largest finite value
   - `::lowest()` → most negative finite value
   - `::min()` → smallest positive value (for floats; most negative for ints)
