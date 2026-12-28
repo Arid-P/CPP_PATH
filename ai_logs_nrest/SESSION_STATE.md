@@ -1,13 +1,14 @@
 # Phase 3: Block 1 (C++) Session State
 
-- **Current Chat:** Chat 4 (In Progress)
-- **Current Checkpoint:** P3-6 / 3.1 Finish (`CPP-09`, `CPP-10`, `CPP-11`)
+- **Current Chat:** Chat 4 Complete (`3.1` Complete)
+- **Current Checkpoint:** `3.1` Complete (`CPP-09`, `CPP-10`, `CPP-11` Verified `[x]`)
 - **Checkpoints Done:**
   - P3-1 (CPP-01, CPP-02, Cold-Write Sum, Verification 7/7)
   - P3-2 (CPP-03, CPP-04 part 1, CPP-05, Narrowing Catch, Types Demo, Verification 7/7)
   - P3-3 (CPP-04 part 2, CPP-06, Wraparound & Modulo Demo, Verification 7/7)
   - P3-4 (CPP-07, Ports: p12 GCD/LCM, p02 Prime Check, p09 Fibonacci, Cold-Write GCD, Verification 7/7)
   - P3-5 (CPP-08 part 1, Fixed p12/p02/p09 under UBSan, Port p13 Factorial/nPr/nCr, Verification 7/7)
+  - Group 3.1 (CPP-09, CPP-10, CPP-11; Ports: p14 Second Largest, p06 Linear Search & Min/Max/Mean, p18 Text Statistics; Combined Cold-Write Tag Validator; Verification 18/20 + Retest 2/2)
 - **Atoms Achieved:**
   - CPP-01: Compilation pipeline (preprocess, compile, assemble, link), manual link with `g++ -c`, GCC verification.
   - CPP-02: `main()`, statements, `#include <iostream>`, `std::cout`, `std::cin`, cold-write sum program.
@@ -17,11 +18,14 @@
   - CPP-06: Arithmetic operators, truncation toward zero in integer division vs Python floor division, dividend-signed modulo vs Python divisor-signed modulo, prefix vs postfix increment (`++x` vs `x++`), comparison operators, logical short-circuiting.
   - CPP-07: Control flow (`if`/`else if`/`else`, `switch` on integral values which may be compiled to a jump table and fallthrough behavior, `while`, `do-while`, `for` loop with block-scoped counter, `break`, `continue`), user-defined functions with `void`, `int`, `bool` return types.
   - CPP-08 (Part 1): Single-file functions, declarations/prototypes vs definitions, parameters vs arguments, pass-by-value semantics.
+  - CPP-09: Block scope & automatic duration (`if`/`for` inner scopes vs Python LEGB), variable shadowing & `-Wshadow` vs `-Wall -Wextra`, global variables (file scope, static duration, zero-init, internal vs external linkage), `static` local variables (block scope + static duration, single initialization, zero-init).
+  - CPP-10: C-style arrays (`int a[5]{}`) & decay/bounds UB, `std::array<T, N>` (compile-time size, `.at()` vs `[]`), `std::size_t` / `-Wsign-compare` / `std::ptrdiff_t` + `std::ssize`, `std::vector<T>` (`{5}` vs `(5)`, stack handle vs heap buffer, `.push_back()`, `.pop_back()`, `.empty()`), value range-`for`, pass-by-value, ports `p14` and `p06`.
+  - CPP-11: `std::string` (mutability, indexing, `.size()`/`.length()`), `std::cin >>` vs `std::getline`, leftover `'\n'` trap (`std::ws` vs `std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n')`), `<cctype>` `static_cast<unsigned char>` UB guard, `std::istringstream` parsing, null-terminated C-strings (`'\0'`, `const char[N]`, `'a'` vs `"a"` & literal `+` trap), port `p18`.
 - **Atoms Deferred:**
   - CPP-08B (Multi-file `.h`/`.cpp`, include guards, `Makefile`, `multi_file_demo/`): Deferred to end of Block 1 (`D41`).
-- **Atoms Active (`3.1` Finish):** `CPP-09` (Scope & Lifetime), `CPP-10` (Arrays & `std::vector` + ports `p14`, `p06`), `CPP-11` (Strings + port `p18`).
 - **Atoms Partial:** None
-- **Q&A File:** `ai_logs_nrest/qna_and_verification_bank.md`
-- **Reported Student Hours:** 8.0 hrs total (Chat 1: 2.0 hrs, Chat 2: 4.0 hrs, Chat 3: 2.0 hrs)
-- **Next Checkpoint:** Cleanup parity check (`p13` `diff -u` + commit/push) -> `CPP-09` -> `CPP-10` (`p14`, `p06`) -> `CPP-11` (`p18`) -> `3.1` Gate.
-- **Open Issues:** Complete `p13` `diff -u` parity check and commit/push cleanup before starting `CPP-09`.
+- **Q&A Files:** `ai_logs_nrest/qna_and_verification_bank.md`, `ai_logs_nrest/report/qna_solutions.md`
+- **Completion Report:** `ai_logs_nrest/report/chat_04_3_1_completion_report.md`
+- **Reported Student Hours:** 17.5 hrs total (Chat 1: 2.0 hrs, Chat 2: 4.0 hrs, Chat 3: 2.0 hrs, Chat 4: 9.5 hrs [range 9.0–10.0 hrs: CPP-09 2.0–2.5h, CPP-10 4.0–4.5h, CPP-11 3.0h])
+- **Next Checkpoint:** Block 1 Part B — `CPP-12` (File I/O `<fstream>`), `CPP-13` (`gdb`), then `CPP-08B` (multi-file `.h`/`.cpp` + `Makefile`) at end of Block 1.
+- **Open Issues:** Minor `p06` float formatting difference (`Mean: 20.5` vs Python `20.50`, intentionally deferred by learner). Commit & push pending Group `3.1` changes to `origin/main`.

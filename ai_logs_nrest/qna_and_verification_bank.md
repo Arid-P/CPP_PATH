@@ -156,3 +156,151 @@ Record of atomic verification questions, verbatim student answers, grading, and 
 - **Statement 7:** Correct. (Prototype and definition must have matching return types and parameter lists).
 
 **Result:** 7 / 7 Correct (100%). Checkpoint P3-5 verified.
+
+
+---
+
+## Group 3.1 Consolidated Verification Gate (`CPP-09 + CPP-10 + CPP-11`)
+
+### Statements:
+1. In C++, a variable declared inside an `if` body goes out of scope at that `if` block's closing `}`, unlike Python where `if` variables remain accessible in the enclosing function.
+2. Context (`for` loop scope & automatic duration):
+   ```cpp
+   for (int i{0}; i < 3; ++i) {
+       int hits{0};
+       ++hits;
+   }
+   for (int i{0}; i < 2; ++i) {
+       std::cout << i << ' ';
+   }
+   ```
+   This fails to compile because `i` is redeclared in the second `for` loop, and `hits` would accumulate to `3` across the first loop.
+3. You compile a file with `g++ -std=c++20 -Wall -Wextra app.cpp -o app` where an inner `{}` block declares `int total{5};` inside a function that already has `int total{100};`. Neither a compiler warning nor modification of the outer `total` occurs.
+4. An uninitialized non-`const` global variable (`int g_runs;`) holds indeterminate garbage until first assigned, just like an uninitialized automatic local variable (`int x;`).
+5. At global scope, `constexpr int kLimit{10};` and `static int g_secret{0};` both have internal linkage (private to that `.cpp` file), whereas `int g_shared{0};` has external linkage.
+6. Context (`static` local scope & single-init):
+   ```cpp
+   int gen(int seed) {
+       static int val{seed};
+       return val++;
+   }
+   ```
+   Calling `gen(10)` then `gen(50)` returns `10` then `11`, and attempting to read `val` directly inside `main()` causes a compile error.
+7. An uninitialized `static` local variable (`static int count;`) is automatically zero-initialized once before its first use and retains its value across function calls.
+8. You write `int a[5]{10, 20};`. Elements `a[2]`, `a[3]`, `a[4]` are `0`, and reading `a[-1]` returns `0` (the last element) in standard C++.
+9. When you pass a C-style array `int raw[4]{1, 2, 3, 4};` to `void f(int x[])`, executing `x[0] = 99;` inside `f` mutates `raw[0]` in `main()` because the array decays to a pointer.
+10. You read `int n{}; std::cin >> n;` at runtime and immediately declare `std::array<int, n> buf{};`. This compiles cleanly in standard C++20, and passing `buf` by value to a function preserves `.size()` without mutating the caller's copy.
+11. Given `std::array<int, 3> a{5, 6, 7};`, executing `a[3]` throws a `std::out_of_range` exception under standard release C++, while `a.at(3)` silently reads out-of-bounds memory.
+12. Comparing signed `int i` against `v.size()` triggers `-Wsign-compare` under `-Wall -Wextra`, and evaluating `v.size() - 1` when `v` is empty wraps around to a large positive unsigned integer.
+13. Writing `std::vector<int> a{5};` creates a 1-element vector containing `5`, whereas `std::vector<int> b(5);` creates a 5-element vector of zeros.
+14. Calling `.pop_back()` on a non-empty `std::vector<int>` returns the removed `int` value, and calling `.pop_back()` on an empty vector safely returns `0`.
+15. Context (`std::vector` pass-by-value & value range-`for`):
+    ```cpp
+    void tweak(std::vector<int> v) {
+        for (auto x : v) {
+            x += 10;
+        }
+    }
+    ```
+    After calling `tweak(nums)` from `main()`, every element of `nums` has increased by `10`.
+16. Like Python `str`, `std::string` is immutable (so `s[0] = 'X';` fails to compile), and `.size()` and `.length()` return different values when a string contains spaces.
+17. Stdin contains `"42\n\nhello\n"`. After `std::cin >> n;`, calling `std::getline(std::cin >> std::ws, s);` sets `s` to `""`, whereas `std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');` followed by `std::getline(std::cin, s);` sets `s` to `"hello"`.
+18. Passing a `char` from a UTF-8 string directly into `std::isalpha(ch)` without casting to `unsigned char` can be Undefined Behavior if the byte is negative on signed-`char` platforms, even if Linux `glibc` happens not to crash.
+19. Writing `char s[] = "hi";` creates an array of `sizeof(s) == 2`, and `"hi " + "there"` compiles cleanly to `"hi there"`.
+20. You build `char tag[3]{'A', 'B', 'C'};` and execute `std::cout << tag;`. Because `tag` has type `char[3]`, `std::cout` stops cleanly after printing `ABC`.
+
+### Student Answers (Verbatim from `ai_logs_nrest/report/qna_solutions.md`):
+1. `true`
+2. `false`
+3. `false (modification occurs inside the inner {})`
+4. `false`
+5. ` true`
+6. `tue\re`
+7. `false`
+8. `false`
+9. `true`
+10. `false`
+11. `false`
+12. `true`
+13. `true`
+14. `falsen`
+15. `false`
+16. `false`
+17. `false`
+18. `true`
+19. `false`
+20. `false`
+
+### Grading & Notes:
+- **Statement 1:** Correct.
+- **Statement 2:** Correct. (`i` is scoped to the first `for`, and automatic `hits` resets each iteration).
+- **Statement 3:** Incorrect. (Gap: `-Wall -Wextra` does not enable `-Wshadow`, so no compiler warning occurs; inner `int total{5};` shadows and hides outer `total` without modifying outer `total`, which remains `100`).
+- **Statement 4:** Correct. (Non-`const` globals are zero-initialized; automatic locals hold garbage).
+- **Statement 5:** Correct.
+- **Statement 6:** Correct. (Recorded typo `tue\re` as `true`; `static` local initializes once and stays block-scoped).
+- **Statement 7:** Incorrect. (Gap: uninitialized `static` locals live in static storage and are automatically zero-initialized once before first use, unlike automatic locals).
+- **Statement 8:** Correct.
+- **Statement 9:** Correct.
+- **Statement 10:** Correct.
+- **Statement 11:** Correct.
+- **Statement 12:** Correct.
+- **Statement 13:** Correct.
+- **Statement 14:** Correct. (Recorded typo `falsen` as `false`).
+- **Statement 15:** Correct.
+- **Statement 16:** Correct.
+- **Statement 17:** Correct.
+- **Statement 18:** Correct.
+- **Statement 19:** Correct.
+- **Statement 20:** Correct.
+
+**Result:** 18 / 20 Correct (90%). `CPP-10` [x] and `CPP-11` [x] cleared; `CPP-09` [~] pending 2-item cold retest for Statements 3 & 7.
+
+
+---
+
+## Atom `CPP-09` Cold Retest Verification (Statements 3 & 7)
+
+### Statements:
+1. Context (shadowing & `-Wall -Wextra`):
+   ```cpp
+   #include <iostream>
+
+   int main() {
+       int score{50};
+       {
+           int score{10};
+           score += 5;
+       }
+       std::cout << score << '\n';
+
+       return 0;
+   }
+   ```
+   Compiling this with `g++ -std=c++20 -Wall -Wextra` prints a shadowing warning for `score`, and running it prints `15` because `score += 5` updates `score` after resetting it to `10`.
+2. Context (uninitialized `static` local):
+   ```cpp
+   #include <iostream>
+
+   int bump() {
+       static int hits;
+       ++hits;
+       return hits;
+   }
+
+   int main() {
+       std::cout << bump() << ' ' << bump() << '\n';
+
+       return 0;
+   }
+   ```
+   Because `hits` has no `{0}` initializer, calling `bump()` invokes Undefined Behavior by incrementing indeterminate stack garbage on the first call, rather than reliably printing `1 2`.
+
+### Student Answers (Verbatim from `ai_logs_nrest/report/qna_solutions.md`):
+1. `false, false`
+2. `false`
+
+### Grading & Notes:
+- **Retest 1:** Correct. (`-Wall -Wextra` emits no shadowing warning without `-Wshadow`, and inner `score` shadows without changing outer `score`, so it prints `50`).
+- **Retest 2:** Correct. (Uninitialized `static` locals are automatically zero-initialized once before first use, so it reliably prints `1 2`).
+
+**Result:** 2 / 2 Correct (100%). Atom `CPP-09` [x] cleared (`3.1` group `CPP-09`, `CPP-10`, `CPP-11` all `[x]`).
