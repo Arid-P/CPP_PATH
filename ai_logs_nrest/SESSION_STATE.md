@@ -29,7 +29,7 @@
   - CPP-08B (Multi-file `.h`/`.cpp`, include guards, `Makefile`, `multi_file_demo/`): Deferred to end of Block 1 (`D41`).
 - **Atoms Partial:** None
 - **Q&A Files:** `ai_logs_nrest/qna_and_verification_bank.md`, `ai_logs_nrest/report/qna_solutions.md`
-- **Completion Report:** `ai_logs_nrest/report/chat_04_3_1_completion_report.md`
+- **Completion Report:** `ai_logs_nrest/report/chat_04_3_1_completion_report.md`, `ai_logs_nrest/report/chat_05_3_1_5_completion_report.md` (Part 1 checkpoint: `CPP-12` & `CPP-13` `[x]`; `CPP-08B` pending)
 - **Reported Student Hours:** 22.5 hrs total (Chat 1: 2.0 hrs, Chat 2: 4.0 hrs, Chat 3: 2.0 hrs, Chat 4: 9.5 hrs, Chat 3.1.5 so far: 5.0 hrs [CPP-12 4.5h, CPP-13 0.5h])
 - **Next Checkpoint:** `CPP-08B` external-source self-study + 2-file `.h`/`.cpp` & `Makefile` build + `CPP-08B` T/F gate + `### 2.8` notes cleanup.
-- **Open Issues:** Minor `p06` float formatting difference (`Mean: 20.5` vs Python `20.50`, intentionally deferred by learner). Commit & push pending Group `3.1` changes to `origin/main`.
+- **Open Issues:** Minor `p06` float formatting (`Mean: 20.5` vs `20.50`, intentionally deferred); `file_stats_summary.cpp` `update_logs` missing space before `sum=`; `main` is ahead of `origin/main` (`a830d12`, `c61ea46`) pending push + `CPP-08B` still open in Task 2.
