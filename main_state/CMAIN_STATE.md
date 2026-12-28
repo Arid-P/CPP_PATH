@@ -1,7 +1,7 @@
 # CMAIN Master Rolling State
 
 **File Version:** 1.0  
-**Last Updated:** 2026-12-25  
+**Last Updated:** 2026-12-28  
 **Owner:** `cmain` (Phase 3 Planner / Auditor)  
 **Standard:** Governed by `~/Programing-Workspace/Journey_Docs/PLANNER_CHARTER.md` and `Journey_Docs/00_START_HERE_MASTER.md` §2.
 
@@ -9,11 +9,10 @@
 
 ## 1. Track Architecture & Current Pointer
 
-- **Current Track Pointer:** Phase 3, Block 1 (`3.1`), transitioning out of stalled `3.1.3` (`P3-6`) into a clean fresh chat (`D41`).
-- **Chats Completed:** Chat 1 (`P3-1`–`P3-2`), Chat 2 (`P3-3`–`P3-4`), Chat 3 part (`P3-5` in `dc68ce8` ahead of `origin/main` + `P3-6` partial uncommitted).
-- **Remaining in `3.1` (`CPP_PATH`):** **`CPP-09`** (Scope & lifetime) → **`CPP-10`** (Arrays, `std::array`, `std::vector`) → **`CPP-11`** (`std::string`, C-string) + ports `p14`, `p06`, `p18`.
-- **Deferred to Block 1 slot #14 (`CPP-08B`, after `CPP-13`):** Self-made `.h`/`.cpp` multi-file split, include guards, and `Makefile` (`D41`).
-- **Logged Student Hours:** **6.0 hrs** (Chats 1–2); `P3-5` + partial `P3-6` hours pending harvest from old chat.
+- **Current Track Pointer:** Phase 3, Block 1 Part A (`3.1`) **✅ COMPLETE** (`3e6077d`, `ai_logs_nrest/report/chat_04_3_1_completion_report.md`).
+- **Chats Completed:** Chat 1 (`P3-1`–`P3-2`), Chat 2 (`P3-3`–`P3-4`), Chat 3 (`P3-5` in `dc68ce8` + `CPP-08B` parked in `b6c4994`/`fdef13c`), Chat 4 (`3.1` closure: `CPP-09`, `CPP-10`, `CPP-11` + `p14`, `p06`, `p18` + `r.cpp` cold-write in `a857a5a`/`3e6077d`).
+- **Next in Block 1 Part B (`3.2`):** **`CPP-12`** (`<fstream>`) → **`CPP-13`** (`gdb`) → **`CPP-08B`** (slot #14: `.h`/`.cpp` modules, include guards, `Makefile`), then `DG-01..06`, `EM-01`, `SIM-01`, `SD-01`, `Build 1`.
+- **Logged Student Hours:** **17.5 hrs** total (Chat 1: `2.0 h`, Chat 2: `4.0 h`, Chat 3: `2.0 h`, Chat 4: `9.5 h`).
 
 ---
 
@@ -29,12 +28,12 @@
 | **CPP-06** | Operators (truncating `/`, dividend `%`, `++x` vs `x++`, precedence) | `[x]` Verified | Verification 7/7, modulo formula. |
 | **CPP-07** | Control flow (`if`, `switch` fallthrough, loops, `break`/`continue`) | `[x]` Verified | Verification 7/7, ports p12/p02/p09 built. |
 | **CPP-08** | Functions — single-file (declaration/definition, pass-by-value) | `[x]` Verified | `P3-5` (`dc68ce8`), `7/7` gate, `p13_factorial_permutations.cpp`. |
-| **CPP-09** | Scope & lifetime (local, global, shadowing, `static` locals) | `[ ]` Pending | Next in fresh `3.1` completion chat. |
-| **CPP-10** | Arrays (C-style UB demo, `std::array`, `std::vector` basics) | `[ ]` Pending | Next in fresh `3.1` completion chat (ports `p14`, `p06`). |
-| **CPP-11** | Strings (`std::string` ops, C-string `\0`) | `[ ]` Pending | Next in fresh `3.1` completion chat (port `p18`). |
+| **CPP-09** | Scope & lifetime (local, global, shadowing `-Wshadow`, `static` locals) | `[x]` Verified | `3.1` (`3e6077d`), `5/7` → `2/2` cold retest + `r.cpp` cold-write. |
+| **CPP-10** | Arrays (C-style UB, `std::array`, `std::vector`, value range-`for`) | `[x]` Verified | `3.1` (`a857a5a`/`3e6077d`), `8/8` first pass, ports `p14` & `p06`. |
+| **CPP-11** | Strings (`std::string` ops, `getline`+`\n` trap, C-string `\0`) | `[x]` Verified | `3.1` (`a857a5a`/`3e6077d`), `5/5` first pass, port `p18`, `r.cpp`. |
 | **CPP-12** | File I/O with `<fstream>` | `[ ]` Scheduled | Block 1 Part B. |
 | **CPP-13** | Debug basics (`-Wall -Wextra`, gdb intro) | `[ ]` Scheduled | Block 1 Part B. |
-| **CPP-08B** | Modules & Build (`.h`/`.cpp`, include guards, `Makefile`) — *slot #14* | `[~]` Deferred | Partial work in `block_1/src/multi_file_demo/` & `Cpp_Basics_B1.md`; deferred to end of Block 1 (`D41`). |
+| **CPP-08B** | Modules & Build (`.h`/`.cpp`, include guards, `Makefile`) — *slot #14* | `[~]` Deferred | WIP parked (`fdef13c`, `### 2.8` marked parked); deferred to end of Block 1 (`D41`). |
 
 *Note: Pass-by-reference (`&`, `const &`) belongs strictly to Block 2 (`CPP-14`).*
 
@@ -63,13 +62,9 @@ Real runs under `g++ -std=c++20 -fsanitize=undefined -g` verified these exact fa
 
 - **Chat 1 of 4 (3.1.1):** P3-1 & P3-2. Completed (2.0 h).
 - **Chat 2 of 4 (3.1.2):** P3-3 & P3-4. Completed (4.0 h).
-- **Chat 3 of 4 (3.1.3):** P3-5 & P3-6. Next.
-  - Sees only `CPP_PATH/`.
-  - Fixes p12, p02, p09 first; administers 2-statement CPP-04 retest.
-  - Teaches CPP-08 part 1 (pass-by-value only); ports p13.
-  - Teaches CPP-08 part 2 (`.h`/`.cpp`, Makefile) & CPP-09.
-- **Chat 4 of 4 (3.1.4):** P3-7 & Block 1 Part A wrap-up. Upcoming.
-  - Ports p14, p06, p18; CPP-10, CPP-11.
+- **Chat 3 of 4 (3.1.3):** Completed `P3-5` (`dc68ce8`), fixed `p09` + `p13` (`b6c4994`), parked `CPP-08B` (`fdef13c`) (`2.0 h`).
+- **Chat 4 of 4 (3.1.4):** Completed `3.1` (`CPP-09`, `CPP-10`, `CPP-11`, `p14`, `p06`, `p18`, `r.cpp` cold-write, `18/20 + 2/2` retest; `9.5 h` in `a857a5a`/`3e6077d`).
+- **Next Chat (Block 1 Part B / `3.2`):** `CPP-12` (`<fstream>`), `CPP-13` (`gdb`), and `CPP-08B` (`.h`/`.cpp` + `Makefile`).
 
 ---
 
@@ -79,3 +74,4 @@ Real runs under `g++ -std=c++20 -fsanitize=undefined -g` verified these exact fa
 - **D-P3-02:** AI coordination files centralized in `ai_logs_nrest/` (`SESSION_STATE.md`, `CPP_TRACK_CONTEXT.md`, `qna_and_verification_bank.md`, `report/`).
 - **D-P3-03:** Pass-by-reference confirmed locked to Block 2 (CPP-14); P3-5 restricted to pass-by-value.
 - **D-P3-04:** `main_state/CMAIN_STATE.md` established as the single rolling state handover document for CMAIN.
+- **D-P3-05 (`2026-12-28`, `D41`):** `3.1` closed (`CPP-01`..`CPP-11` `[x]`, `17.5 h`, `3e6077d`); `CPP-08B` deferred to end of Block 1 (`p06` `20.5` vs `20.50` fixed precision deferred by learner).
