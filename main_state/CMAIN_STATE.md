@@ -9,10 +9,10 @@
 
 ## 1. Track Architecture & Current Pointer
 
-- **Current Track Pointer:** Phase 3, Block 1 Part A (`3.1`) **✅ COMPLETE** (`3e6077d`, `ai_logs_nrest/report/chat_04_3_1_completion_report.md`).
-- **Chats Completed:** Chat 1 (`P3-1`–`P3-2`), Chat 2 (`P3-3`–`P3-4`), Chat 3 (`P3-5` in `dc68ce8` + `CPP-08B` parked in `b6c4994`/`fdef13c`), Chat 4 (`3.1` closure: `CPP-09`, `CPP-10`, `CPP-11` + `p14`, `p06`, `p18` + `r.cpp` cold-write in `a857a5a`/`3e6077d`).
-- **Next in Block 1 Part B (`3.2`):** **`CPP-12`** (`<fstream>`) → **`CPP-13`** (`gdb`) → **`CPP-08B`** (slot #14: `.h`/`.cpp` modules, include guards, `Makefile`), then `DG-01..06`, `EM-01`, `SIM-01`, `SD-01`, `Build 1`.
-- **Logged Student Hours:** **17.5 hrs** total (Chat 1: `2.0 h`, Chat 2: `4.0 h`, Chat 3: `2.0 h`, Chat 4: `9.5 h`).
+- **Current Track Pointer:** Phase 3, Block 1 (`Chat 3.1.5` Part 1 Complete ✅ — `89269b5`). `CPP-01`..`CPP-13` (`13/14` C++ atoms) cleared!
+- **Chats Completed:** Chat 1 (`P3-1`–`P3-2`), Chat 2 (`P3-3`–`P3-4`), Chat 3 (`P3-5`), Chat 4 (`3.1` closure), **Chat 5 / `3.1.5` Part 1 (`CPP-12` `8/8` + `CPP-13` `8/8` in `a830d12`/`c61ea46`/`89269b5`, `5.0 h`)**.
+- **Active Next (`Chat 3.1.5` Task 2):** **`CPP-08B`** (external-source self-study → 2-file `.h`/`.cpp` + `Makefile` build + gate + fix parked `### 2.8`), then `3.1.6` (`DG-01..06`, `EM-01`, `SIM-01`, `SD-01`, `Build 1`).
+- **Logged Student Hours:** **22.5 hrs** total (Chat 1: `2.0 h`, Chat 2: `4.0 h`, Chat 3: `2.0 h`, Chat 4: `9.5 h`, `3.1.5` Part 1: `5.0 h`).
 
 ---
 
@@ -31,9 +31,9 @@
 | **CPP-09** | Scope & lifetime (local, global, shadowing `-Wshadow`, `static` locals) | `[x]` Verified | `3.1` (`3e6077d`), `5/7` → `2/2` cold retest + `r.cpp` cold-write. |
 | **CPP-10** | Arrays (C-style UB, `std::array`, `std::vector`, value range-`for`) | `[x]` Verified | `3.1` (`a857a5a`/`3e6077d`), `8/8` first pass, ports `p14` & `p06`. |
 | **CPP-11** | Strings (`std::string` ops, `getline`+`\n` trap, C-string `\0`) | `[x]` Verified | `3.1` (`a857a5a`/`3e6077d`), `5/5` first pass, port `p18`, `r.cpp`. |
-| **CPP-12** | File I/O with `<fstream>` | `[ ]` Scheduled | Block 1 Part B. |
-| **CPP-13** | Debug basics (`-Wall -Wextra`, gdb intro) | `[ ]` Scheduled | Block 1 Part B. |
-| **CPP-08B** | Modules & Build (`.h`/`.cpp`, include guards, `Makefile`) — *slot #14* | `[~]` Deferred | WIP parked (`fdef13c`, `### 2.8` marked parked); deferred to end of Block 1 (`D41`). |
+| **CPP-12** | File I/O with `<fstream>` | `[x]` Verified | `3.1.5` (`a830d12`/`c61ea46`), `file_stats_summary.cpp`, `8/8` first pass. |
+| **CPP-13** | Debug basics (`-Wall -Wextra -Wshadow`, ASan/UBSan, `gdb`) | `[x]` Verified | `3.1.5` (`c61ea46`), `r.cpp` bug hunt + screencast proof, `8/8` first pass. |
+| **CPP-08B** | Modules & Build (`.h`/`.cpp`, include guards, `Makefile`) — *slot #14* | `[~]` Active Next | `3.1.5` Task 2: external study → 2-file build + gate (`multi_file_demo/` parked). |
 
 *Note: Pass-by-reference (`&`, `const &`) belongs strictly to Block 2 (`CPP-14`).*
 
@@ -64,7 +64,8 @@ Real runs under `g++ -std=c++20 -fsanitize=undefined -g` verified these exact fa
 - **Chat 2 of 4 (3.1.2):** P3-3 & P3-4. Completed (4.0 h).
 - **Chat 3 of 4 (3.1.3):** Completed `P3-5` (`dc68ce8`), fixed `p09` + `p13` (`b6c4994`), parked `CPP-08B` (`fdef13c`) (`2.0 h`).
 - **Chat 4 of 4 (3.1.4):** Completed `3.1` (`CPP-09`, `CPP-10`, `CPP-11`, `p14`, `p06`, `p18`, `r.cpp` cold-write, `18/20 + 2/2` retest; `9.5 h` in `a857a5a`/`3e6077d`).
-- **Next Chat (Block 1 Part B / `3.2`):** `CPP-12` (`<fstream>`), `CPP-13` (`gdb`), and `CPP-08B` (`.h`/`.cpp` + `Makefile`).
+- **Chat 5 (`3.1.5` Part 1):** Completed `CPP-12` (`file_stats_summary.cpp`, `8/8`) & `CPP-13` (ASan vs UBSan + `gdb` hunt w/ screencast proof, `8/8`; `5.0 h` in `a830d12`/`c61ea46`/`89269b5`). **Task 2 (`CPP-08B`) next.**
+- **Next Chat (`3.1.6`):** `DG-01..06`, `EM-01`, `SIM-01`, `SD-01`, `Build 1`.
 
 ---
 
@@ -75,3 +76,4 @@ Real runs under `g++ -std=c++20 -fsanitize=undefined -g` verified these exact fa
 - **D-P3-03:** Pass-by-reference confirmed locked to Block 2 (CPP-14); P3-5 restricted to pass-by-value.
 - **D-P3-04:** `main_state/CMAIN_STATE.md` established as the single rolling state handover document for CMAIN.
 - **D-P3-05 (`2026-12-28`, `D41`):** `3.1` closed (`CPP-01`..`CPP-11` `[x]`, `17.5 h`, `3e6077d`); `CPP-08B` deferred to end of Block 1 (`p06` `20.5` vs `20.50` fixed precision deferred by learner).
+- **D-P3-06 (`2026-12-28`):** `3.1.5` Part 1 cleared (`CPP-12` `8/8`, `CPP-13` `8/8`, `5.0 h`, `89269b5`); `CPP-08B` next via external source + cold-write/gate verification.
