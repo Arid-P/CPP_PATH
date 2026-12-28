@@ -23,6 +23,22 @@ My personal notebook, mental models, and cheat sheets as I transition from Pytho
   3. `Assembly` (Assembly to unlinked machine code `.o`)
   4. `Linking` (Stitches `.o` files with standard runtime/libraries into executable)
 
+- **Debug & Sanitizer Build Flags:**
+  - `-g`: Embeds debug symbols (source lines + variable names) for `gdb` and cleaner sanitizer tracebacks.
+  - `-fsanitize=undefined`: Enables UBSan runtime checks (signed overflow, out-of-bounds access, etc.).
+
+- **`gdb` Quick Survival Sheet (`CPP-13` preview):**
+  - Launch: `gdb /tmp/<binary>` (or `gdb -tui /tmp/<binary>` for split source view; toggle TUI anytime with `tui enable` or `Ctrl+X` then `A`). 
+  - **Requires compiling with `-g`.** Like: `g++ -std=c++20 -Wall -Wextra -Wshadow -fsanitize=undefined` **`-g`** `block_1/src/p14_second_largest_in_list.cpp -o /tmp/p14 && /tmp/p14`
+  - `b <line>` / `b <func>`: Set breakpoint (`info b` to list, `d <id>` to delete).
+  - `r` (`run`): Start program until first breakpoint.
+  - `n` (`next`): Step **over** to the next line.
+  - `s` (`step`): Step **into** a function call.
+  - `c` (`continue`): Resume until next breakpoint or exit.
+  - `p <var>` / `info locals`: Inspect one variable / dump all locals in current frame.
+  - `bt`: Show call stack (`backtrace`).
+  - `q` (`quit`): Exit `gdb`.
+
 ---
 
 ## 2. What Actually Clicked: Python to C++ Mental Shift
@@ -524,7 +540,36 @@ My personal notebook, mental models, and cheat sheets as I transition from Pytho
 	}
 	```
 
-### 2.11 X
+### 2.11 Strings, String Inputs (`cin`, `getline`)
+
+- **`std::string` (`#include <string>`) :** It is a **dynamic, mutable** sequence of `char` bytes (conceptually like a `std::vector<char>` specialized for text).  They, too, don't support negative indices. They have `.length()` & `.size()` (same, and return `std::size_t`), `[i]`, `.at(i)`, `.empty()` like `vector` and can iterate using indices or `for (char ch: str) {...}`. E.g.:
+	```cpp
+	#include <iostream>
+	#include <string>
+
+  	int main() {
+		std::string s{"hi"};
+		s += " cpp";           // "hi cpp"
+		s[0] = 'H';            // mutable: "Hi cpp"
+		std::cout << s << " (" << s.length() << ")\n"; // Hi cpp (6)
+  	}
+  	```
+
+- **`std::cin >> s` & `std::getline(std::cin, s)`:** The former skips leading whitespace and stops at the first space, tab, or newline (reads one token/word). The latter reads an entire line including spaces up to `'\n'`, consumes `'\n'`, and discards it (not stored in `s`). E.g.:
+	```cpp
+	std::string s{};
+	std::cin >> s; // stdin: "  hello world\n"
+	// s == "hello"  |  " world\n" remains in stdin buffer
+	```
+	```cpp
+	std::string s{};
+	std::getline(std::cin, s); // stdin: "  hello world\nnext\n"
+	// s == "  hello world"  |  '\n' discarded  |  "next\n" remains in buffer
+	```
+
+- **The problem with `getline`, `cin`:** `std::cin >> x;` reads x and leaves the user's trailing `'\n'` sitting in the stream buffer. Calling `std::getline(std::cin, s)` immediately afterward sees that leftover `'\n'` first and reads "" **(empty string)!**. There are 2 fixes for this, two of them are: 
+	1. Use `std::getline(std::cin >> std::ws, s);` Here the `std::ws` is an input manipulator (`std::cin >> std::ws`) that keeps eating every whitespace character (`' ', '\t', '\n'`) at the front of the buffer until it hits a non-whitespace character. Great before a single non-empty text prompt; bad if an intentional blank line means "stop" because `std::ws` eats the blank line. 
+	2. `std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); `(`#include <limits>`) — discards only up through the one leftover `'\n'` from the previous line, preserving any intentional blank line after it. `std::cin.ignore(count, delim):` Reads and discards characters from the buffer until either count characters have been discarded or the character `delim ('\n')` has been found and discarded. `std::streamsize:` The signed integer type `iostreams` use for character counts (from `<iostream>/<ios>`). [`std::numeric_limits<T>`](#limits). Plain English: "Flush everything left on the current input line, up through its '\n'."
 
 - **``:** 
 
@@ -532,17 +577,15 @@ My personal notebook, mental models, and cheat sheets as I transition from Pytho
 
 - **``:** 
 
-- **``:** 
-
-- **``:** 
-
-- **``:** 
+### 2.12 X
 
 - **``:** 
 
 - **``:** 
 
 ---
+
+
 ## Random Bullshit Go (Copied and pasted AI response with slight tweak)
 - `.cpp` (also `.cc`, `.cxx`): C++ implementation (source) files. You pass these to `g++ -c` to compile into `.o` files.
 
@@ -555,6 +598,13 @@ My personal notebook, mental models, and cheat sheets as I transition from Pytho
 - `#include "name"`: searches the current file's directory first, then falls back to system directories. Use for your own project headers (`"math_lib.h"`)
 
 - What `<iostream>` and `<cstdint>` actually are: They are standard library header files stored in your compiler's system include directory on disk (on Ubuntu with `g++ 15`, inside `/usr/include/c++/15/`). They are plain text headers just like your `.h` files — the C++ standard library simply omits `.h` from its header names. Their compiled implementations live in `libstdc++`, which `g++` links automatically during the link step.
+
+- <a id="limits">`std::numeric_limits<T> (#include <limits>)` is a template utility that lets you ask the compiler for the exact limits of any numeric type `T` (`int, double, std::streamsize`, etc.). It is a bundle of ~20 different properties about type `T`, not a single number—so `::max()` picks which limit you want out of that bundle: 
+	- `::max()` → largest finite value
+	- `::lowest()` → most negative finite value
+	- `::min()` → smallest positive value (for floats; most negative for ints)
+	- `::infinity()` → +∞ (for floats/doubles)
+	- `::digits` / `::digits10` → bit / decimal-digit precision
 
 - **Stack vs. Heap (Physical Memory Model):**
   - **The Stack (Fast, Fixed-Size, Automatic LIFO Scratchpad):** Every function call pushes a stack frame onto a contiguous strip of RAM (~8 MB on Linux). Regular locals (`int x{5};`, `std::array<int, 4> a{};`) live directly inside that frame. Allocating/freeing just moves a CPU stack-pointer register (virtually instant), **but** sizes must be known at compile time, variables die at `}`, and huge arrays (e.g., `std::array<int, 10'000'000>`) cause a stack overflow.
