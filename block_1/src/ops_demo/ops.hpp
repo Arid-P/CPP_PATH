@@ -1,4 +1,6 @@
 // ops.cpp
+#ifndef OPS_H
+#define OPS_H
 
 constexpr int kScale{2};
 
@@ -8,3 +10,5 @@ int xyz() {
     int x = 2 + 2;
     return x;
 }
+
+#endif
