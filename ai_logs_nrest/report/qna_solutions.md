@@ -260,3 +260,88 @@ Because `hits` has no `{0}` initializer, calling `bump()` invokes Undefined Beha
 - **Retest 2:** Correct (`false` — `static` locals are automatically zero-initialized once, printing `1 2`).
 
 All Group `3.1` atoms (`CPP-09`, `CPP-10`, `CPP-11`) are now `[x]` cleared.
+
+
+---
+
+## `CPP-08B` Verification Gate (Multi-File `.h`/`.cpp`, Separate Compilation, ODR & Header Guards)
+
+> **Instructions:** Write `t` or `f` on each `**Answer:**` line (optional 1-line reason next to it). Do not use notes or AI. Reply in chat once filled in.
+
+### Question 1
+
+Writing `#include "ops.hpp"` tells the preprocessor to search only compiler/system include directories (such as `/usr/include`), whereas `#include <ops.hpp>` searches relative to the current `.cpp` file's directory first.
+
+**Answer:** false
+
+---
+
+### Question 2
+
+Header files (`.h` / `.hpp`) normally hold declarations (promising that functions/types exist), whereas `.cpp` files hold the function body definitions so each function is compiled into machine code in only one `.o` file.
+
+**Answer:** true
+
+---
+
+### Question 3
+
+Running `g++ -std=c++20 -Wall -Wextra -Wshadow -c ops.cpp -o /tmp/ops.o` compiles and assembles `ops.cpp` into an object file without invoking the linker, so it succeeds even though `ops.cpp` contains no `main()` function.
+
+**Answer:** true
+
+---
+
+### Question 4
+
+If `ops.o` and `main.o` were compiled with `-fsanitize=undefined`, running `g++ main.o ops.o -o /tmp/app` (without `-fsanitize=undefined` at link time) still succeeds cleanly because UBSan checks are already self-contained inside the `.o` files with no external library symbols needed.
+
+**Answer:** false
+
+---
+
+### Question 5
+
+Suppose `ops.hpp` declares `int clamp_val(int x, int lo, int hi);`, `main.cpp` includes `"ops.hpp"` and calls `clamp_val`, and `ops.cpp` accidentally defines `int clamp_int(int x, int lo, int hi)` instead. Compiling `main.cpp` with `-c` fails immediately at compile time with `undefined reference to 'clamp_val(int, int, int)'`.
+
+**Answer:** false
+
+---
+
+### Question 6
+
+If `ops.hpp` contains a full non-`inline` function body `int dup_fn() { return 1; }` and is `#include`d by both `ops.cpp` and `main.cpp`, both `.cpp` files compile cleanly with `g++ -c`, and linking `ops.o` + `main.o` fails at link time with an ODR `multiple definition` error.
+
+**Answer:** true
+
+---
+
+### Question 7
+
+Wrapping `ops.hpp` in `#pragma once` (or `#ifndef OPS_H` / `#define OPS_H` / `#endif`) prevents `multiple definition` linker errors even if a non-`inline` function body `int dup_fn() { return 1; }` is written inside `ops.hpp` and included in two `.cpp` files.
+
+**Answer:** false
+
+---
+
+### Question 8
+
+Suppose `main.cpp` includes `"helper.hpp"` (which includes `"ops.hpp"`) and then includes `"ops.hpp"` directly, and `ops.hpp` defines `constexpr int kScale{2};`. Without `#ifndef OPS_H` or `#pragma once`, compiling `main.cpp` fails at compile time with a `redefinition` error; adding the guard skips the second inclusion inside `main.cpp`.
+
+**Answer:** true
+
+---
+
+### Question 9
+
+Writing `#ifndef OPS_H` at the top of `ops.hpp`, omitting `#define OPS_H`, and putting `#endif` at the bottom still protects `ops.hpp` against double inclusion, whereas `#pragma once` requires inventing a unique macro name per header.
+
+**Answer:** false
+
+
+---
+
+## `CPP-08B` Grading (`9 / 9` Correct — `CPP-08B [x]` Cleared)
+
+- **Correct (`9`):** Q1 (`false`), Q2 (`true`), Q3 (`true`), Q4 (`false`), Q5 (`false`), Q6 (`true`), Q7 (`false`), Q8 (`true`), Q9 (`false`).
+- `CPP-08B` (`ops_demo` + `9/9` T/F) is `[x]` cleared (`Makefile` deferred to Block 2 `CPP-23`).

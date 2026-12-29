@@ -365,3 +365,43 @@ Record of atomic verification questions, verbatim student answers, grading, and 
 - **Statement 8:** Correct. (`True`).
 
 **Result:** 8 / 8 Correct (100% first pass — revised from 7/8 after screencast verification). Atom `CPP-13` `[x]` cleared.
+
+
+---
+
+## `CPP-08B` Verification Gate (Multi-File `.h`/`.cpp`, Separate Compilation, ODR & Header Guards)
+
+### Statements:
+1. Writing `#include "ops.hpp"` tells the preprocessor to search only compiler/system include directories (such as `/usr/include`), whereas `#include <ops.hpp>` searches relative to the current `.cpp` file's directory first.
+2. Header files (`.h` / `.hpp`) normally hold declarations (promising that functions/types exist), whereas `.cpp` files hold the function body definitions so each function is compiled into machine code in only one `.o` file.
+3. Running `g++ -std=c++20 -Wall -Wextra -Wshadow -c ops.cpp -o /tmp/ops.o` compiles and assembles `ops.cpp` into an object file without invoking the linker, so it succeeds even though `ops.cpp` contains no `main()` function.
+4. If `ops.o` and `main.o` were compiled with `-fsanitize=undefined`, running `g++ main.o ops.o -o /tmp/app` (without `-fsanitize=undefined` at link time) still succeeds cleanly because UBSan checks are already self-contained inside the `.o` files with no external library symbols needed.
+5. Suppose `ops.hpp` declares `int clamp_val(int x, int lo, int hi);`, `main.cpp` includes `"ops.hpp"` and calls `clamp_val`, and `ops.cpp` accidentally defines `int clamp_int(int x, int lo, int hi)` instead. Compiling `main.cpp` with `-c` fails immediately at compile time with `undefined reference to 'clamp_val(int, int, int)'`.
+6. If `ops.hpp` contains a full non-`inline` function body `int dup_fn() { return 1; }` and is `#include`d by both `ops.cpp` and `main.cpp`, both `.cpp` files compile cleanly with `g++ -c`, and linking `ops.o` + `main.o` fails at link time with an ODR `multiple definition` error.
+7. Wrapping `ops.hpp` in `#pragma once` (or `#ifndef OPS_H` / `#define OPS_H` / `#endif`) prevents `multiple definition` linker errors even if a non-`inline` function body `int dup_fn() { return 1; }` is written inside `ops.hpp` and included in two `.cpp` files.
+8. Suppose `main.cpp` includes `"helper.hpp"` (which includes `"ops.hpp"`) and then includes `"ops.hpp"` directly, and `ops.hpp` defines `constexpr int kScale{2};`. Without `#ifndef OPS_H` or `#pragma once`, compiling `main.cpp` fails at compile time with a `redefinition` error; adding the guard skips the second inclusion inside `main.cpp`.
+9. Writing `#ifndef OPS_H` at the top of `ops.hpp`, omitting `#define OPS_H`, and putting `#endif` at the bottom still protects `ops.hpp` against double inclusion, whereas `#pragma once` requires inventing a unique macro name per header.
+
+### Student Answers (Verbatim from `ai_logs_nrest/report/qna_solutions.md`):
+1. `false`
+2. `true`
+3. `true`
+4. `false`
+5. `false`
+6. `true`
+7. `false`
+8. `true`
+9. `false`
+
+### Grading & Notes:
+- **Statement 1:** Correct. (`False` — `"..."` searches current file directory first then falls back to system dirs; `<...>` searches system/compiler include dirs.)
+- **Statement 2:** Correct. (`True` — declarations in `.h`/`.hpp`, single definitions in `.cpp`.)
+- **Statement 3:** Correct. (`True` — `-c` stops before linking, so `main()` is not required.)
+- **Statement 4:** Correct. (`False` — `-fsanitize=undefined` must also be passed at link time to link `libubsan` and resolve `__ubsan_handle_*`.)
+- **Statement 5:** Correct. (`False` — `main.cpp` compiles cleanly to `main.o`; `undefined reference` happens at link time.)
+- **Statement 6:** Correct. (`True` — both `.cpp` files compile cleanly, then link fails with ODR `multiple definition`.)
+- **Statement 7:** Correct. (`False` — guards only protect within a single `.cpp` translation unit, not across separate `.cpp` files.)
+- **Statement 8:** Correct. (`True` — diamond `#include` triggers compile-time redefinition without a guard, fixed by `#ifndef` or `#pragma once`.)
+- **Statement 9:** Correct. (`False` — omitting `#define OPS_H` breaks `#ifndef`; `#pragma once` requires no macro name.)
+
+**Result:** 9 / 9 Correct (100% first pass). Atom `CPP-08B` `[x]` cleared (`ops_demo` + 9/9 T/F; `Makefile` deferred to Block 2 `CPP-23`).

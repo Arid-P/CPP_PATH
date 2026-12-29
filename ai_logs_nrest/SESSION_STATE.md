@@ -1,7 +1,7 @@
 # Phase 3: Block 1 (C++) Session State
 
-- **Current Chat:** Chat 3.1.5 (`CPP-12` `[x]`, `CPP-13` `[x]`, `CPP-08B` External Study Next)
-- **Current Checkpoint:** `CPP-12` & `CPP-13` Complete (`[x]`, both `8/8` first pass) — Starting `CPP-08B` External-Source Workflow
+- **Current Chat:** Chat 3.1.5 Complete (`CPP-12` `[x]`, `CPP-13` `[x]`, `CPP-08B` `[x]` — `14/14` Block 1 C++ atoms complete)
+- **Current Checkpoint:** `3.1.5` Complete (`CPP-12` `8/8`, `CPP-13` `8/8`, `CPP-08B` `9/9`) — Ready for `3.1.6` (`DG-*` / Simulators / `Build 1`)
 - **Checkpoints Done:**
   - P3-1 (CPP-01, CPP-02, Cold-Write Sum, Verification 7/7)
   - P3-2 (CPP-03, CPP-04 part 1, CPP-05, Narrowing Catch, Types Demo, Verification 7/7)
@@ -11,6 +11,7 @@
   - Group 3.1 (CPP-09, CPP-10, CPP-11; Ports: p14 Second Largest, p06 Linear Search & Min/Max/Mean, p18 Text Statistics; Combined Cold-Write Tag Validator; Verification 18/20 + Retest 2/2)
   - Chat 3.1.5 Part 1 (CPP-12 `<fstream>`: `block_1/src/file_stats_summary.cpp`, Verification 8/8 first pass)
   - Chat 3.1.5 Part 2 (CPP-13 Warnings, Sanitizers & `gdb`: `r.cpp` bug hunt fixed to `402`, Verification 8/8 first pass after screencast proof)
+  - Chat 3.1.5 Part 3 (CPP-08B Multi-file `.h`/`.hpp`/`.cpp`, Separate Compilation `-c`, ODR & Header Guards: `block_1/src/ops_demo/`, Verification 9/9 first pass; `Makefile` deferred to Block 2 `CPP-23`)
 - **Atoms Achieved:**
   - CPP-01: Compilation pipeline (preprocess, compile, assemble, link), manual link with `g++ -c`, GCC verification.
   - CPP-02: `main()`, statements, `#include <iostream>`, `std::cout`, `std::cin`, cold-write sum program.
@@ -25,11 +26,12 @@
   - CPP-11: `std::string` (mutability, indexing, `.size()`/`.length()`), `std::cin >>` vs `std::getline`, leftover `'\n'` trap (`std::ws` vs `std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n')`), `<cctype>` `static_cast<unsigned char>` UB guard, `std::istringstream` parsing, null-terminated C-strings (`'\0'`, `const char[N]`, `'a'` vs `"a"` & literal `+` trap), port `p18`.
   - CPP-12: File I/O `<fstream>` (`std::ifstream`/`std::ofstream`, `cwd` relative path resolution, `std::ios::trunc` vs `std::ios::app`, `if (!fin)` vs `.is_open()`, RAII close/buffering vs explicit `.close()`, `while (fin >> x)` / `while (std::getline(fin, line))` vs `while (!fin.eof())` trap), `block_1/src/file_stats_summary.cpp`, Verification 8/8.
   - CPP-13: Compiler warnings (`-Wall`, `-Wextra`, `-Wshadow`, `-g`), UBSan vs ASan (`v.data()[5]` heap-buffer-overflow vs expression checks), `gdb` bug hunt (`b ... if ...`, `s`/`n`/`finish`, `bt`, `frame`, `watch`, `r.cpp` fixed to `402`), Verification 8/8.
+  - CPP-08B: Multi-file separation (`.h`/`.hpp` declarations vs `.cpp` definitions), `#include "..."` vs `<...>`, separate compilation (`g++ -c`) & manual linking (passing `-fsanitize=undefined` at link time), compile-time vs link-time errors (`undefined reference` vs ODR `multiple definition`), `#ifndef`/`#define`/`#endif` vs `#pragma once` across diamond includes (`block_1/src/ops_demo/`), Verification 9/9 (`Makefile` deferred to Block 2 `CPP-23`).
 - **Atoms Deferred:**
-  - CPP-08B (Multi-file `.h`/`.cpp`, include guards, `Makefile`, `multi_file_demo/`): Deferred to end of Block 1 (`D41`).
+  - `Makefile`: Removed from `CPP-08B` and deferred to Block 2 (`CPP-23`).
 - **Atoms Partial:** None
 - **Q&A Files:** `ai_logs_nrest/qna_and_verification_bank.md`, `ai_logs_nrest/report/qna_solutions.md`
-- **Completion Report:** `ai_logs_nrest/report/chat_04_3_1_completion_report.md`, `ai_logs_nrest/report/chat_05_3_1_5_completion_report.md` (Part 1 checkpoint: `CPP-12` & `CPP-13` `[x]`; `CPP-08B` pending)
-- **Reported Student Hours:** 22.5 hrs total (Chat 1: 2.0 hrs, Chat 2: 4.0 hrs, Chat 3: 2.0 hrs, Chat 4: 9.5 hrs, Chat 3.1.5 so far: 5.0 hrs [CPP-12 4.5h, CPP-13 0.5h])
-- **Next Checkpoint:** `CPP-08B` external-source self-study + 2-file `.h`/`.cpp` & `Makefile` build + `CPP-08B` T/F gate + `### 2.8` notes cleanup.
-- **Open Issues:** Minor `p06` float formatting (`Mean: 20.5` vs `20.50`, intentionally deferred); `file_stats_summary.cpp` `update_logs` missing space before `sum=`; `main` is ahead of `origin/main` (`a830d12`, `c61ea46`) pending push + `CPP-08B` still open in Task 2.
+- **Completion Report:** `ai_logs_nrest/report/chat_04_3_1_completion_report.md`, `ai_logs_nrest/report/chat_05_3_1_5_completion_report.md` (`3.1.5` complete: `CPP-12`, `CPP-13`, `CPP-08B` `[x]`)
+- **Reported Student Hours:** 24.1 hrs total [range 24.0–24.25 hrs] (Chat 1: 2.0 hrs, Chat 2: 4.0 hrs, Chat 3: 2.0 hrs, Chat 4: 9.5 hrs, Chat 3.1.5: 6.6 hrs [range 6.5–6.75 hrs: CPP-12 4.5h, CPP-13 0.5h, CPP-08B 1.6h / range 1.5–1.75h])
+- **Next Checkpoint:** Phase 3, Block 1 `3.1.6` (`DG-01..06`, `EM-01`, `SIM-01`, `SD-01`, `Build 1`).
+- **Open Issues:** Minor `p06` float formatting (`Mean: 20.5` vs `20.50`, deferred); `file_stats_summary.cpp` `update_logs` missing space before `sum=`; top half of `### 2.8` in `Cpp_Basics_B1.md` still has pre-existing compile-vs-link inaccuracies (learner-owned); `ops_demo/` + `3.1.5` closure commits pending push to `origin/main`.
