@@ -1,7 +1,7 @@
 # Phase 3: Block 1 (C++) Session State
 
-- **Current Chat:** Chat 3.1.6 In Progress (`DG-01` `[x]`, `DG-04` `[x]`; `DG-02`, `DG-03`, `DG-05`, `DG-06` `[~]` labs verified, pending final gates)
-- **Current Checkpoint:** `3.1.6` In Progress — `SIM-01` (CircuitVerse) next, then `EM-01` (Wokwi/Tinkercad) and `3.1.6` verification gates (`SD-01` & `Build 1` held for `3.1.7`)
+- **Current Chat:** Chat 3.1.6 Complete (`DG-01..06` `[x]`, `SIM-01` `[x]`, `EM-01` `[x]` — `22/24` Block 1 atoms complete: `14/14` C++, `6/6` DG, `2/2` Simulators; `SD-01` & `Build 1` pending `3.1.7`)
+- **Current Checkpoint:** `3.1.6` Complete (Cold Diagnostic `5/5`, Gate `9/10` + `DG-02` Retest `2/2`) — Ready for `3.1.7` (`SD-01` & `Build 1`)
 - **Checkpoints Done:**
   - P3-1 (CPP-01, CPP-02, Cold-Write Sum, Verification 7/7)
   - P3-2 (CPP-03, CPP-04 part 1, CPP-05, Narrowing Catch, Types Demo, Verification 7/7)
@@ -12,7 +12,7 @@
   - Chat 3.1.5 Part 1 (CPP-12 `<fstream>`: `block_1/src/file_stats_summary.cpp`, Verification 8/8 first pass)
   - Chat 3.1.5 Part 2 (CPP-13 Warnings, Sanitizers & `gdb`: `r.cpp` bug hunt fixed to `402`, Verification 8/8 first pass after screencast proof)
   - Chat 3.1.5 Part 3 (CPP-08B Multi-file `.h`/`.hpp`/`.cpp`, Separate Compilation `-c`, ODR & Header Guards: `block_1/src/ops_demo/`, Verification 9/9 first pass; `Makefile` deferred to Block 2 `CPP-23`)
-  - Chat 3.1.6 Part 1 (DG Cold Diagnostic `5/5`: `DG-01` `[x]`, `DG-04` `[x]`; hands-on labs verified for `DG-02` `twos_comp_lab.cpp`, `DG-03` `bitmask_lab.cpp` + `shift_lab.cpp`, `DG-05` `xor_using_nors.jpg` + `nand_nor_lab.cpp`, `DG-06` `adder_lab.cpp` with `gdb` debug)
+  - Chat 3.1.6 (`DG-01..06`, `SIM-01`, `EM-01`): Cold Diagnostic `5/5` (`DG-01`, `DG-04` `[x]`), C++ labs (`twos_comp_lab.cpp`, `bitmask_lab.cpp`, `shift_lab.cpp`, `nand_nor_lab.cpp`, `adder_lab.cpp` w/ `gdb -tui` debug), `SIM1.cv` (`4`-tab CircuitVerse RCA + screenshot), Wokwi `EM01` (`https://wokwi.com/projects/484870765921809409` + `EM1.png`), Gate `9/10` + `DG-02` Retest `2/2` (`6.5 hrs`).
 - **Atoms Achieved:**
   - CPP-01: Compilation pipeline (preprocess, compile, assemble, link), manual link with `g++ -c`, GCC verification.
   - CPP-02: `main()`, statements, `#include <iostream>`, `std::cout`, `std::cin`, cold-write sum program.
@@ -29,12 +29,18 @@
   - CPP-13: Compiler warnings (`-Wall`, `-Wextra`, `-Wshadow`, `-g`), UBSan vs ASan (`v.data()[5]` heap-buffer-overflow vs expression checks), `gdb` bug hunt (`b ... if ...`, `s`/`n`/`finish`, `bt`, `frame`, `watch`, `r.cpp` fixed to `402`), Verification 8/8.
   - CPP-08B: Multi-file separation (`.h`/`.hpp` declarations vs `.cpp` definitions), `#include "..."` vs `<...>`, separate compilation (`g++ -c`) & manual linking (passing `-fsanitize=undefined` at link time), compile-time vs link-time errors (`undefined reference` vs ODR `multiple definition`), `#ifndef`/`#define`/`#endif` vs `#pragma once` across diamond includes (`block_1/src/ops_demo/`), Verification 9/9 (`Makefile` deferred to Block 2 `CPP-23`).
   - DG-01: Binary, octal, hex conversions & grouping (Cold Diagnostic 2/2).
+  - DG-02: Unsigned vs signed two's complement, `~x + 1` negation, `INT_MIN` asymmetry/UB, sign vs zero extension, integer promotion (`twos_comp_lab.cpp`, Gate Q2 + Retest 2/2).
+  - DG-03: C++ bitwise operators (`& | ^ ~ << >>`), bitmasks (`set/clear/toggle/test`), precedence, logical vs arithmetic `>>`, C++20 shift rules/UB (`bitmask_lab.cpp`, `shift_lab.cpp`, Gate 4/4).
   - DG-04: Boolean laws, De Morgan, algebraic simplification (Cold Diagnostic 1/1).
+  - DG-05: Basic gates + NAND/NOR universality (`4`-NAND `XOR`, `5`-NOR `XOR`, bubble-pushing; `xor_using_nors.jpg`, `nand_nor_lab.cpp`, Gate 2/2).
+  - DG-06: Half adder, full adder (`HA1+HA2+OR`), `n`-bit ripple-carry adder, $O(n)$ delay, `C_n` vs `C_{n-1}^C_n` overflow (`adder_lab.cpp` w/ `gdb -tui` debug, handwritten 4-bit trace, Gate Q9).
+  - SIM-01: CircuitVerse basic gates + `4`-NAND `XOR` + `HalfAdder` + `FullAdder` + `4`-bit ripple-carry adder (`block_1/SIM1.cv` + live subtraction screenshot `0101 + 1100 + 1 -> 0010, C4=1, V=0`, Gate Q9).
+  - EM-01: Wokwi Arduino Uno + LED + `220 Ω` resistor + `pinMode`/`digitalWrite`/`delay` blink + reversed-polarity & no-resistor break checks (`https://wokwi.com/projects/484870765921809409`, `block_1/EM1.png`, Gate Q10).
 - **Atoms Deferred:**
   - `Makefile`: Removed from `CPP-08B` and deferred to Block 2 (`CPP-23`).
-- **Atoms Partial:** `DG-02`, `DG-03`, `DG-05`, `DG-06` (hands-on code & derivations verified; awaiting `3.1.6` final verification gates)
+- **Atoms Partial:** None
 - **Q&A Files:** `ai_logs_nrest/qna_and_verification_bank.md`, `ai_logs_nrest/report/qna_solutions.md`
-- **Completion Report:** `ai_logs_nrest/report/chat_04_3_1_completion_report.md`, `ai_logs_nrest/report/chat_05_3_1_5_completion_report.md` (`3.1.5` complete: `CPP-12`, `CPP-13`, `CPP-08B` `[x]`)
-- **Reported Student Hours:** 29.1 hrs total [range 29.0–29.25 hrs] (Prior C++ 24.1 hrs + Chat 3.1.6 `DG-01..06`: 5.0 hrs)
-- **Next Checkpoint:** Phase 3, Block 1 `3.1.6` (`SIM-01` CircuitVerse, `EM-01` Wokwi/Tinkercad, then `3.1.6` verification gates).
-- **Open Issues:** Minor `p06` float formatting (`Mean: 20.5` vs `20.50`, deferred); `file_stats_summary.cpp` `update_logs` missing space before `sum=`; top half of `### 2.8` in `Cpp_Basics_B1.md` still has pre-existing compile-vs-link inaccuracies (learner-owned); `ops_demo/` + `3.1.5` closure commits pending push to `origin/main`.
+- **Completion Report:** `ai_logs_nrest/report/chat_04_3_1_completion_report.md`, `ai_logs_nrest/report/chat_05_3_1_5_completion_report.md`, `ai_logs_nrest/report/chat_06_3_1_6_completion_report.md` (`3.1.6` complete)
+- **Reported Student Hours:** 30.6 hrs total [range 30.5–30.75 hrs] (Prior C++ 24.1 hrs + Chat 3.1.6: 6.5 hrs [`DG-01..06` 5.0 hrs, `SIM-01 + EM-01` 1.5 hrs])
+- **Next Checkpoint:** Phase 3, Block 1 `3.1.7` (`SD-01` one-page design doc + `Build 1` binary-string adder & 20-case CircuitVerse cross-verification).
+- **Open Issues:** Minor `p06` float formatting (`Mean: 20.5` vs `20.50`, deferred); `file_stats_summary.cpp` `update_logs` missing space before `sum=`; top half of `### 2.8` in `Cpp_Basics_B1.md` pre-existing compile-vs-link inaccuracies (learner-owned); CircuitVerse share link + Wokwi `.ino` copy to be saved in learner's README/notes per `06` §3; `3.1.6` simulator/report commits pending push to `origin/main`.

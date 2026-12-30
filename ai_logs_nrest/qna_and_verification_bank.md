@@ -434,3 +434,63 @@ Record of atomic verification questions, verbatim student answers, grading, and 
 - **Question 5:** Correct. (`true` — XOR checks inequality, XNOR checks equality.)
 
 **Result:** 5 / 5 Correct (100% first pass). `DG-01` `[x]` cleared, `DG-04` `[x]` cleared, basic `DG-05` gate truth tables cleared (proceeding to `DG-02` → `DG-03` → `DG-05` NAND/NOR universality → `DG-06` → `SIM-01` → `EM-01`).
+
+---
+
+## Chat `3.1.6` Verification Gate (`DG-02`, `DG-03`, `DG-05` Universality, `DG-06`, `SIM-01`, `EM-01`)
+
+### Prompts:
+1. (`DG-02` — Context): An embedded sensor sends a signed 8-bit temperature offset `std::int8_t t{-128};` (`1000'0000_2`). (a) What is the exact minimum and maximum decimal range of `std::int8_t`? (b) Why does `-t` cause Undefined Behavior on signed types in C++, whereas modular hardware `~0x80 + 1` produces `-128` (`1000'0000_2`) again? (1 line)
+2. (`DG-02` — T/F): Casting `std::int8_t s{-5};` directly via `static_cast<std::uint16_t>(s)` zero-extends the byte to `251` (`0000'0000'1111'1011_2`), and hardware CPUs require a separate subtractor circuit alongside the adder to compute `A - B`.
+3. (`DG-03` — Context): A microcontroller GPIO register starts at `std::uint8_t port{0b0101'0010};`. Write the three single-line C++ bitwise expressions to: (a) Set bit `0`, (b) Clear bit `4`, (c) Toggle bit `1`.
+4. (`DG-03` — Context, T/F): Given `std::uint8_t reg{0b0001'0000};`, the expression `reg & (1u << 4) == 1` evaluates to `true` because bit `4` is `1`, whereas `(0b0100 & 0b0010)` evaluates to `1` (`true`).
+5. (`DG-03` — T/F): In C++20, `std::int8_t{-5} >> 1` performs an arithmetic right shift yielding `-3`, `std::uint8_t{1} << 8` promotes to 32-bit `int` yielding `256`, and `std::uint32_t{1} << 32` is Undefined Behavior.
+6. (`DG-03` — T/F): Under `g++ -std=c++20 -fsanitize=undefined`, left-shifting `-1 << 1` triggers Undefined Behavior at runtime, whereas `1u << -1` is well-defined and evaluates to `0`.
+7. (`DG-05` Universality): Give the minimum number of 2-input gates needed to build: (a) `OR(A, B)` using only `NAND` gates, (b) `XOR(A, B)` using only `NAND` gates, (c) `XOR(A, B)` using only `NOR` gates.
+8. (`DG-05` Universality — T/F): To convert a two-level Sum-of-Products circuit $F = (A \cdot B) + (C \cdot D)$ into all-`NAND` logic without changing its truth table, you can replace both `AND` gates and the final `OR` gate directly with `NAND` gates (no extra inverters needed).
+9. (`DG-06` + `SIM-01` — Context): In your 4-bit Ripple-Carry Adder (`FA0..FA3`), you add `A = 0110_2` (`+6`) and `B = 0101_2` (`+5`) with `Cin0 = 0`. (a) Give the 4-bit sum `S3 S2 S1 S0`, carry-out `C4`, and signed overflow `V = C3 ^ C4`. (b) Inside a Full Adder, why are `C1` and `C2` combined with an `OR` gate, and why can `FA3` not be replaced with a Half Adder? (c) Why does an $n$-bit ripple-carry adder have $O(n)$ worst-case propagation delay? (1 line)
+10. (`EM-01` — Context, T/F): You wire Arduino Pin `8` $\to$ LED Cathode (`-`) and LED Anode (`+`) $\to$ `220 Ω` resistor $\to$ `GND`, and inside `loop()` you write `pinMode(8, HIGH); delay(500); pinMode(8, LOW); delay(500);`. The LED blinks brightly at 1 Hz because `pinMode` toggles pin voltage and the resistor works identically on either side of the LED.
+
+### Student Answers (Verbatim from `ai_logs_nrest/report/qna_solutions.md`):
+1. `-128 to 127. -t causes UB bcz -t produces 128 but since t is signed 8 bit integer it can only store upto 127 so 128 becomes undefined behaiur. Modular hardware produces it bcz the CPU works on larger chucks like 32 bit so it can accomodate 128.`
+2. `false`
+3. `port |= (1u << 0) // set bit 0 to 1; port &= ~(1u << 4); port ^= (1u << 1); `
+4. `false`
+5. `true`
+6. ` false`
+7. `3; 4; 5`
+8. `true`
+9. `1011, 0, 1; C1 and C2 are combined with OR gate bcz if either one of them has a carry then it needs to travel forward. FA3 cannot be replaced with a half adder bcz it needs to take 3 icputs A3, B3. Cin but half adders can only take 2; Bcz if in FA1 a carry is produces then in wors cast it occurstwices in every FA, so for nbit 2n times, so delay will be dependend on 2n so O(n) delay iin worst case.`
+10. `false`
+
+### Grading & Notes:
+- **Question 1:** **Partial.** (Range `-128 to 127` and `-INT_MIN` exceeding signed max are correct; **gap:** modular hardware `~0x80 + 1` wraps back to `1000'0000_2` (`-128`) via 8-bit modulo-$2^8$ overflow `0111'1111 + 1`, *not* because the CPU widens to 32-bit chunks—also `-t` on `std::int8_t` promotes to 32-bit `int`, whereas `-INT32_MIN` on `int32_t` triggers UB.)
+- **Question 2:** Correct. (`false` — sign-extends to `65531`, and single adder handles `A + (~B + 1)`.)
+- **Question 3:** Correct. (`port |= (1u << 0);`, `port &= ~(1u << 4);`, `port ^= (1u << 1);`.)
+- **Question 4:** Correct. (`false` — precedence + `16 != 1` + `0b0100 & 0b0010 == 0`.)
+- **Question 5:** Correct.
+- **Question 6:** Correct. (`false` — `-1 << 1` is well-defined `-2` in C++20; `1u << -1` is UB.)
+- **Question 7:** Correct. (`3; 4; 5`.)
+- **Question 8:** Correct.
+- **Question 9:** Correct. (`1011, 0, 1`, mutually exclusive carries + `FA3` needs `Cin`, and worst-case $2n \implies O(n)$ ripple delay.)
+- **Question 10:** Correct. (`false` — `pinMode` configures direction, not voltage, and LED polarity is reversed.)
+
+**Result:** `9 / 10` Correct, `1` Partial (`Q1`). `DG-03`, `DG-05`, `DG-06`, `SIM-01`, `EM-01` `[x]` cleared; `DG-02` `[~]` pending 2-item cold retest.
+
+---
+
+## Atom `DG-02` Cold Retest Verification (Q1 Gap)
+
+### Statements:
+1. On a pure 4-bit processor (with 4-bit registers only), computing `~0b1000 + 1` (`~(-8) + 1`) produces `0000_2` (`0`) unless widened to an 8-bit register to hold `+8`.
+2. In C++ (`g++ -std=c++20 -fsanitize=undefined`), evaluating `-t` on `std::int8_t t{-128};` triggers a UBSan signed-overflow runtime error because `+128` exceeds `INT8_MAX` (`127`).
+
+### Student Answers (Verbatim from `ai_logs_nrest/report/qna_solutions.md`):
+1. `false`
+2. ` false`
+
+### Grading & Notes:
+- **Retest 1:** Correct. (`false` — `~1000_2 + 1 = 0111_2 + 1 = 1000_2` (`-8`) inside 4-bit modulo-$2^4$ arithmetic with no wider register needed.)
+- **Retest 2:** Correct. (`false` — unary `-` promotes `std::int8_t` to 32-bit `int`, where `+128` fits cleanly; `-INT32_MIN` on `int32_t` is what overflows `int` and triggers UBSan.)
+
+**Result:** `2 / 2` Correct (100%). Atom `DG-02` `[x]` cleared (all `8 / 8` Chat `3.1.6` atoms `[x]`: `DG-01..06`, `SIM-01`, `EM-01`).

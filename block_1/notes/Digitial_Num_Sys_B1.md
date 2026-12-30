@@ -157,6 +157,21 @@ Notebook, hardware mental models, and quick references for `DG-01..06`, `SIM-01`
   - **Signed overflow:** `C_{n-1} ^ C_n == 1` (carry *into* MSB $\neq$ carry *out* of MSB). The only ways `C_{n-1} != C_n` occur are `(+pos)+(+pos)` flipping negative (`C_{n-1}=1, C_n=0`) or `(-neg)+(-neg)` flipping positive (`C_{n-1}=0, C_n=1`).
   - Example (`8`-bit): `255 + 1` gives `sum=0, C8=1, C7^C8=0` (unsigned overflow, valid signed `-1 + 1 = 0`); `100 + 50` gives `sum=150 (-106), C8=0, C7^C8=1` (valid unsigned, signed overflow).
 
+### 2.8 CircuitVerse Simulation (`SIM-01`)
+
+- **Hierarchy Built (`block_1/SIM1.cv`):** `basic gates and XOR` (including 4-NAND `XOR`) $\to$ `HalfAdder` $\to$ `FullAdder` (`HA1` + `HA2` + `OR`) $\to$ `4-Bit Ripple-Carry Adder` (`FA0..FA3` + `V = C3 ^ C4`).
+- **Live Subtraction Proof:** `0101 + 1100` (`~0011`) with `Cin = 1` yielded `S = 0010` (`2`), `C4 = 1`, `V = 0`.
+- **Artifact Rule (`06` §3):** Always keep share link + screenshot + exported `.cv` file locally (not only on CircuitVerse's cloud).
+
+### 2.9 Wokwi Embedded Blink (`EM-01`)
+
+- **Bare-Metal Execution (`setup()` + `loop()`):** Embedded MCUs have no OS to exit to; Arduino supplies a hidden `main()` calling `setup()` once and `loop()` forever.
+- **GPIO Control:** `pinMode(pin, OUTPUT)` sets pin direction (`OUTPUT` vs default `INPUT`), while `digitalWrite(pin, HIGH/LOW)` drives `5 V` / `0 V`. `delay(ms)` blocks execution for `ms` milliseconds.
+- **LED Polarity & Current-Limiting Resistor:**
+  - Current flows **Anode (`+` / `A`) $\to$ Cathode (`-` / `C`)** only; reversing leads keeps the LED dark.
+  - Because a forward-biased red LED drops a fixed $V_f \approx 2\text{ V}$, a series resistor (`220 Ω`) is mandatory to limit loop current via Ohm's Law + KVL: $I = (5\text{ V} - 2\text{ V}) / 220\;\Omega \approx 13.6\text{ mA}$ (safely below the ~`20 mA` LED and `40 mA` pin limits; removing it causes overcurrent failure).
+- **Verified Wokwi Project:** `https://wokwi.com/projects/484870765921809409` (Pin `8` $\to$ `220 Ω` $\to$ LED `A`/`C` $\to$ `GND`, `500 ms` blink).
+
 ---
 
 ## 3. Personal Gotchas & Traps
