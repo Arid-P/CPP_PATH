@@ -24,7 +24,7 @@
 | `DG-05` | Gates & NAND/NOR Universality + Bubble-Pushing | `[x]` | **`2 / 2`** Diag + **`2 / 2`** Gate (`4/4` total) | `xor_using_nors.jpg` (`5`-NOR XOR derivation) + `block_1/src/nand_nor_lab.cpp` (`4/4` rows passing assertions) |
 | `DG-06` | Half Adder, Full Adder, Ripple-Carry Adder & Overflow | `[x]` | **`1 / 1`** first pass (Gate Q9) | Handwritten 4-bit RCA trace + `block_1/src/adder_lab.cpp` (`5/5` cases, `0` warnings; `gdb -tui` catch of `2^i == 3`) |
 | `SIM-01` | CircuitVerse Basic Gates, `FullAdder` & `4`-Bit RCA | `[x]` | **`1 / 1`** first pass (Gate Q9) | `block_1/SIM1.cv` (4 tabs, netlist verified) + live screenshot (`0101 + 1100 + 1 -> S=0010, C4=1, V=0`) |
-| `EM-01` | Wokwi Arduino + LED + `220 Ω` Resistor Blink & Breaks | `[x]` | **`1 / 1`** first pass (Gate Q10) | `https://wokwi.com/projects/484870765921809409` + `block_1/EM1.png` + reversed-polarity & no-resistor break checks |
+| `EM-01` | Wokwi Arduino + LED + `220 Ω` Resistor Blink & Breaks | `[x]` | **`1 / 1`** first pass (Gate Q10) | `https://wokwi.com/projects/484870765921809409` + `block_1/EM1.png` + `block_1/EM1_blink.ino` + polarity/no-resistor break checks |
 
 ---
 
@@ -38,7 +38,7 @@
    - `adder_lab.cpp`: Implemented `half_adder`, `full_adder`, and 8-bit `ripple_adder`. Used **`gdb -tui`** mid-build (`pp 2^i` printed `3` at `i = 1`), fixing `2 ^ i` XOR vs `(1u << i)` and `bool` parameter truncation. Verified all `5/5` cases (`5+3`, `100+50`, `255+1`, `128+128`, `50-20`) with `0` warnings under `-Wall -Wextra -Wshadow -fsanitize=undefined -g`.
 2. **Simulators (`SIM-01` & `EM-01`):**
    - **CircuitVerse (`block_1/SIM1.cv`):** Built 4 tabs (`basic gates and XOR` w/ 4-NAND `XOR`, `HalfAdder`, `FullAdder`, `4-Bit Ripple-Carry Adder` w/ `V = C3 ^ C4`). Netlist inspection initially caught `A3` disconnected from `FA3.in[0]`; learner fixed wiring, verified `0101 + 1100 + 1` (`5 - 3 = 2`, `C4 = 1`, `V = 0`) live via screenshot, and re-exported `SIM1.cv` (`FA3 in[0] connections: [56]`).
-   - **Wokwi (`https://wokwi.com/projects/484870765921809409`, `block_1/EM1.png`):** Wired Arduino Uno Pin `8` $\to$ `220 Ω` resistor $\to$ LED Anode (`+`), Cathode (`-`) $\to$ `GND`. Caught and fixed initial `pinMode(8, HIGH/LOW)` mistake to `digitalWrite(8, HIGH/LOW)`, observed reversed-LED dark state (Break 1) and brief flash + failure without current-limiting resistor (Break 2).
+   - **Wokwi (`https://wokwi.com/projects/484870765921809409`, `block_1/EM1.png`, `block_1/EM1_blink.ino`):** Wired Arduino Uno Pin `8` $\to$ `220 Ω` resistor $\to$ LED Anode (`+`), Cathode (`-`) $\to$ `GND`. Caught and fixed initial `pinMode(8, HIGH/LOW)` mistake to `digitalWrite(8, HIGH/LOW)`, observed reversed-LED dark state (Break 1) and brief flash + failure without current-limiting resistor (Break 2).
 3. **Notes & Verbatim Logs:**
    - `block_1/notes/Digitial_Num_Sys_B1.md` (created with explicit learner write permission matching `Cpp_Basics_B1.md` structure)
    - `ai_logs_nrest/qna_and_verification_bank.md` (verbatim diagnostic, gate, and retest entries)
@@ -49,7 +49,7 @@
 ## 3. Open Gaps & Next Steps
 
 - **Next Chat (`3.1.7`):** `SD-01` (one-page design doc) + `Build 1` (C++ binary-string adder with no built-in conversion + 20-case cross-verification against CircuitVerse).
-- **Artifact Reminders (`06` §3):** Store the CircuitVerse share link and a local copy of Wokwi `sketch.ino` alongside `SIM1.cv` and `EM1.png` in learner's README/notes.
+- **Artifact Reminders (`06` §3):** Store the CircuitVerse share link alongside `SIM1.cv`, `EM1.png`, and `EM1_blink.ino` in learner's README/notes.
 - **Sync / Deferred Items:**
   - `Journey_Docs/04_PHASE3_CPP_ELECTRONICS_SYSTEMS.md` atom checkboxes (`DG-01..06`, `SIM-01`, `EM-01`) remain untouched per `3.1.6` scope lock (for `CMAIN` / `3.1.7` sync).
   - Prior Block 1 nits carried forward (`p06` `20.5` vs `20.50` deferred, `file_stats_summary.cpp` spacing, `Cpp_Basics_B1.md` `### 2.8` pre-existing lines, `Makefile` deferred to Block 2 `CPP-23`).
@@ -73,6 +73,7 @@
 │   │   └── qna_solutions.md
 │   └── SESSION_STATE.md
 ├── block_1
+│   ├── EM1_blink.ino
 │   ├── EM1.png
 │   ├── notes
 │   │   ├── Cpp_Basics_B1.md
@@ -126,7 +127,7 @@
 │   └── 05_control_flow.md
 └── README.md
 
-18 directories, 47 files
+18 directories, 48 files
 ```
 
 ### `git log --oneline -n 10`

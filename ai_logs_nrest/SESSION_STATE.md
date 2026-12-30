@@ -35,7 +35,7 @@
   - DG-05: Basic gates + NAND/NOR universality (`4`-NAND `XOR`, `5`-NOR `XOR`, bubble-pushing; `xor_using_nors.jpg`, `nand_nor_lab.cpp`, Gate 2/2).
   - DG-06: Half adder, full adder (`HA1+HA2+OR`), `n`-bit ripple-carry adder, $O(n)$ delay, `C_n` vs `C_{n-1}^C_n` overflow (`adder_lab.cpp` w/ `gdb -tui` debug, handwritten 4-bit trace, Gate Q9).
   - SIM-01: CircuitVerse basic gates + `4`-NAND `XOR` + `HalfAdder` + `FullAdder` + `4`-bit ripple-carry adder (`block_1/SIM1.cv` + live subtraction screenshot `0101 + 1100 + 1 -> 0010, C4=1, V=0`, Gate Q9).
-  - EM-01: Wokwi Arduino Uno + LED + `220 Ω` resistor + `pinMode`/`digitalWrite`/`delay` blink + reversed-polarity & no-resistor break checks (`https://wokwi.com/projects/484870765921809409`, `block_1/EM1.png`, Gate Q10).
+  - EM-01: Wokwi Arduino Uno + LED + `220 Ω` resistor + `pinMode`/`digitalWrite`/`delay` blink + reversed-polarity & no-resistor break checks (`https://wokwi.com/projects/484870765921809409`, `block_1/EM1.png`, `block_1/EM1_blink.ino`, Gate Q10).
 - **Atoms Deferred:**
   - `Makefile`: Removed from `CPP-08B` and deferred to Block 2 (`CPP-23`).
 - **Atoms Partial:** None
@@ -43,4 +43,4 @@
 - **Completion Report:** `ai_logs_nrest/report/chat_04_3_1_completion_report.md`, `ai_logs_nrest/report/chat_05_3_1_5_completion_report.md`, `ai_logs_nrest/report/chat_06_3_1_6_completion_report.md` (`3.1.6` complete)
 - **Reported Student Hours:** 30.6 hrs total [range 30.5–30.75 hrs] (Prior C++ 24.1 hrs + Chat 3.1.6: 6.5 hrs [`DG-01..06` 5.0 hrs, `SIM-01 + EM-01` 1.5 hrs])
 - **Next Checkpoint:** Phase 3, Block 1 `3.1.7` (`SD-01` one-page design doc + `Build 1` binary-string adder & 20-case CircuitVerse cross-verification).
-- **Open Issues:** Minor `p06` float formatting (`Mean: 20.5` vs `20.50`, deferred); `file_stats_summary.cpp` `update_logs` missing space before `sum=`; top half of `### 2.8` in `Cpp_Basics_B1.md` pre-existing compile-vs-link inaccuracies (learner-owned); CircuitVerse share link + Wokwi `.ino` copy to be saved in learner's README/notes per `06` §3; `3.1.6` simulator/report commits pending push to `origin/main`.
+- **Open Issues:** Minor `p06` float formatting (`Mean: 20.5` vs `20.50`, deferred); `file_stats_summary.cpp` `update_logs` missing space before `sum=`; top half of `### 2.8` in `Cpp_Basics_B1.md` pre-existing compile-vs-link inaccuracies (learner-owned); CircuitVerse share link to be saved in learner's README/notes per `06` §3.

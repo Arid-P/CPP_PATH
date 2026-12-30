@@ -41,7 +41,7 @@
 | **DG-05** | Gates (`AND/OR/NOT/NAND/NOR/XOR`) & NAND/NOR universality | `[x]` Verified | `3.1.6` `xor_using_nors.jpg`, `nand_nor_lab.cpp`, Diagnostic `2/2` + Gate `2/2`. |
 | **DG-06** | Half adder, full adder, ripple-carry adder, delay & overflow flags | `[x]` Verified | `3.1.6` handwritten 4-bit RCA + `adder_lab.cpp` (`gdb -tui`), Gate Q9. |
 | **SIM-01** | CircuitVerse basic gates, `FullAdder`, `4`-bit ripple-carry adder | `[x]` Verified | `3.1.6` `block_1/SIM1.cv` + live screenshot (`0101+1100+1 -> 0010, C4=1, V=0`), Gate Q9. |
-| **EM-01** | Wokwi Arduino + LED + `220 Ω` resistor blink (`setup`/`loop`/`pinMode`/`digitalWrite`/`delay`) | `[x]` Verified | `3.1.6` `https://wokwi.com/projects/484870765921809409` + `block_1/EM1.png` + polarity/no-resistor break checks, Gate Q10. |
+| **EM-01** | Wokwi Arduino + LED + `220 Ω` resistor blink (`setup`/`loop`/`pinMode`/`digitalWrite`/`delay`) | `[x]` Verified | `3.1.6` `https://wokwi.com/projects/484870765921809409` + `block_1/EM1.png` + `block_1/EM1_blink.ino`, Gate Q10. |
 
 *Note: Pass-by-reference (`&`, `const &`) belongs strictly to Block 2 (`CPP-14`).*
 
