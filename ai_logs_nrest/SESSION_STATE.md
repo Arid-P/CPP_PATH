@@ -1,7 +1,7 @@
 # Phase 3: Block 1 (C++) Session State
 
-- **Current Chat:** Chat 3.1.5 Complete (`CPP-12` `[x]`, `CPP-13` `[x]`, `CPP-08B` `[x]` — `14/14` Block 1 C++ atoms complete)
-- **Current Checkpoint:** `3.1.5` Complete (`CPP-12` `8/8`, `CPP-13` `8/8`, `CPP-08B` `9/9`) — Ready for `3.1.6` (`DG-*` / Simulators / `Build 1`)
+- **Current Chat:** Chat 3.1.6 In Progress (`DG-01` `[x]`, `DG-04` `[x]`; `DG-02`, `DG-03`, `DG-05`, `DG-06` `[~]` labs verified, pending final gates)
+- **Current Checkpoint:** `3.1.6` In Progress — `SIM-01` (CircuitVerse) next, then `EM-01` (Wokwi/Tinkercad) and `3.1.6` verification gates (`SD-01` & `Build 1` held for `3.1.7`)
 - **Checkpoints Done:**
   - P3-1 (CPP-01, CPP-02, Cold-Write Sum, Verification 7/7)
   - P3-2 (CPP-03, CPP-04 part 1, CPP-05, Narrowing Catch, Types Demo, Verification 7/7)
@@ -12,6 +12,7 @@
   - Chat 3.1.5 Part 1 (CPP-12 `<fstream>`: `block_1/src/file_stats_summary.cpp`, Verification 8/8 first pass)
   - Chat 3.1.5 Part 2 (CPP-13 Warnings, Sanitizers & `gdb`: `r.cpp` bug hunt fixed to `402`, Verification 8/8 first pass after screencast proof)
   - Chat 3.1.5 Part 3 (CPP-08B Multi-file `.h`/`.hpp`/`.cpp`, Separate Compilation `-c`, ODR & Header Guards: `block_1/src/ops_demo/`, Verification 9/9 first pass; `Makefile` deferred to Block 2 `CPP-23`)
+  - Chat 3.1.6 Part 1 (DG Cold Diagnostic `5/5`: `DG-01` `[x]`, `DG-04` `[x]`; hands-on labs verified for `DG-02` `twos_comp_lab.cpp`, `DG-03` `bitmask_lab.cpp` + `shift_lab.cpp`, `DG-05` `xor_using_nors.jpg` + `nand_nor_lab.cpp`, `DG-06` `adder_lab.cpp` with `gdb` debug)
 - **Atoms Achieved:**
   - CPP-01: Compilation pipeline (preprocess, compile, assemble, link), manual link with `g++ -c`, GCC verification.
   - CPP-02: `main()`, statements, `#include <iostream>`, `std::cout`, `std::cin`, cold-write sum program.
@@ -27,11 +28,13 @@
   - CPP-12: File I/O `<fstream>` (`std::ifstream`/`std::ofstream`, `cwd` relative path resolution, `std::ios::trunc` vs `std::ios::app`, `if (!fin)` vs `.is_open()`, RAII close/buffering vs explicit `.close()`, `while (fin >> x)` / `while (std::getline(fin, line))` vs `while (!fin.eof())` trap), `block_1/src/file_stats_summary.cpp`, Verification 8/8.
   - CPP-13: Compiler warnings (`-Wall`, `-Wextra`, `-Wshadow`, `-g`), UBSan vs ASan (`v.data()[5]` heap-buffer-overflow vs expression checks), `gdb` bug hunt (`b ... if ...`, `s`/`n`/`finish`, `bt`, `frame`, `watch`, `r.cpp` fixed to `402`), Verification 8/8.
   - CPP-08B: Multi-file separation (`.h`/`.hpp` declarations vs `.cpp` definitions), `#include "..."` vs `<...>`, separate compilation (`g++ -c`) & manual linking (passing `-fsanitize=undefined` at link time), compile-time vs link-time errors (`undefined reference` vs ODR `multiple definition`), `#ifndef`/`#define`/`#endif` vs `#pragma once` across diamond includes (`block_1/src/ops_demo/`), Verification 9/9 (`Makefile` deferred to Block 2 `CPP-23`).
+  - DG-01: Binary, octal, hex conversions & grouping (Cold Diagnostic 2/2).
+  - DG-04: Boolean laws, De Morgan, algebraic simplification (Cold Diagnostic 1/1).
 - **Atoms Deferred:**
   - `Makefile`: Removed from `CPP-08B` and deferred to Block 2 (`CPP-23`).
-- **Atoms Partial:** None
+- **Atoms Partial:** `DG-02`, `DG-03`, `DG-05`, `DG-06` (hands-on code & derivations verified; awaiting `3.1.6` final verification gates)
 - **Q&A Files:** `ai_logs_nrest/qna_and_verification_bank.md`, `ai_logs_nrest/report/qna_solutions.md`
 - **Completion Report:** `ai_logs_nrest/report/chat_04_3_1_completion_report.md`, `ai_logs_nrest/report/chat_05_3_1_5_completion_report.md` (`3.1.5` complete: `CPP-12`, `CPP-13`, `CPP-08B` `[x]`)
-- **Reported Student Hours:** 24.1 hrs total [range 24.0–24.25 hrs] (Chat 1: 2.0 hrs, Chat 2: 4.0 hrs, Chat 3: 2.0 hrs, Chat 4: 9.5 hrs, Chat 3.1.5: 6.6 hrs [range 6.5–6.75 hrs: CPP-12 4.5h, CPP-13 0.5h, CPP-08B 1.6h / range 1.5–1.75h])
-- **Next Checkpoint:** Phase 3, Block 1 `3.1.6` (`DG-01..06`, `EM-01`, `SIM-01`, `SD-01`, `Build 1`).
+- **Reported Student Hours:** 29.1 hrs total [range 29.0–29.25 hrs] (Prior C++ 24.1 hrs + Chat 3.1.6 `DG-01..06`: 5.0 hrs)
+- **Next Checkpoint:** Phase 3, Block 1 `3.1.6` (`SIM-01` CircuitVerse, `EM-01` Wokwi/Tinkercad, then `3.1.6` verification gates).
 - **Open Issues:** Minor `p06` float formatting (`Mean: 20.5` vs `20.50`, deferred); `file_stats_summary.cpp` `update_logs` missing space before `sum=`; top half of `### 2.8` in `Cpp_Basics_B1.md` still has pre-existing compile-vs-link inaccuracies (learner-owned); `ops_demo/` + `3.1.5` closure commits pending push to `origin/main`.

@@ -405,3 +405,32 @@ Record of atomic verification questions, verbatim student answers, grading, and 
 - **Statement 9:** Correct. (`False` — omitting `#define OPS_H` breaks `#ifndef`; `#pragma once` requires no macro name.)
 
 **Result:** 9 / 9 Correct (100% first pass). Atom `CPP-08B` `[x]` cleared (`ops_demo` + 9/9 T/F; `Makefile` deferred to Block 2 `CPP-23`).
+
+---
+
+## Chat `3.1.6` Cold Diagnostic (`DG-01`, `DG-04`, Basic `DG-05`)
+
+### Prompts:
+1. (`DG-01` — Context): A UART debugger captures a raw 12-bit sensor packet in binary: `101101110101_2`. (a) Convert it to hexadecimal (show grouping). (b) Convert it to octal (show grouping).
+2. (`DG-01`): (a) Convert `2F_{16}` to decimal. (b) Convert `29.625_{10}` to binary.
+3. (`DG-04` — Context): A safety controller triggers a warning `W` according to `W = (A + B)' + A' · B`, where `A = 1` means "system healthy" and `B = 1` means "manual override." Using De Morgan's law and Boolean algebra, simplify `W` to its minimal expression (1–2 lines of steps).
+4. (`DG-05` — Context, T/F): You feed two sensor lines (`E1`, `E2`) into a 2-input NOR gate. When `E1 = 0` and `E2 = 1`, the NOR gate outputs `1`.
+5. (`DG-05` — T/F): A 2-input XOR gate outputs `1` if and only if its two inputs have opposite values (`0` and `1`, or `1` and `0`), whereas an XNOR gate outputs `1` when both inputs are equal.
+
+### Student Answers (Verbatim from `ai_logs_nrest/report/qna_solutions.md` + `~/Downloads/localsend/`):
+1. `(1011 0111 0101)_2 -> (1011 0111 0101)_2 -> (B75)_16`
+   `(101 101 110 101)_2 -> (101 101 110 101)_2 -> (5565)_8`
+2. `(2F)_16 -> (0010 1111)_2 -> 10 11 11 -> (1+2+4+8+0+32 = 47)_10`
+   `(29.625)_10 = (11101.101)_2 [decibin.jpg]` *(verified in `/home/hp/Downloads/localsend/decibin1.jpg`: `29 = 16+8+4+0+1`, `0.625 = 0.5 + 0.125 = (2^-1) + (2^-3) -> .101`)*
+3. `boolalg1.jpg` *(verified in `/home/hp/Downloads/localsend/boolalg1.jpg`: `W = (A+B)' + A'·B = A'·B' + A'·B [De Morgan] = A'(B' + B) [Distributive] = A'·1 [∵ X + X' = 1] = A'`)*
+4. `false`
+5. `true`
+
+### Grading & Notes:
+- **Question 1:** Correct. (`B75_{16}` and `5565_8`, right-to-left 4-bit and 3-bit grouping exact.)
+- **Question 2:** Correct. (`47_{10}` and `11101.101_2` verified with exact binary power decomposition in `decibin1.jpg`.)
+- **Question 3:** Correct. (`A'` with exact De Morgan, distributive, and complement laws in `boolalg1.jpg`.)
+- **Question 4:** Correct. (`false` — NOR outputs `1` only when both inputs are `0`.)
+- **Question 5:** Correct. (`true` — XOR checks inequality, XNOR checks equality.)
+
+**Result:** 5 / 5 Correct (100% first pass). `DG-01` `[x]` cleared, `DG-04` `[x]` cleared, basic `DG-05` gate truth tables cleared (proceeding to `DG-02` → `DG-03` → `DG-05` NAND/NOR universality → `DG-06` → `SIM-01` → `EM-01`).
