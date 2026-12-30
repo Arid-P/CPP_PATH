@@ -90,9 +90,8 @@ int main() {
                 ("std::uint32_t{1} << shift " + std::to_string(shift)));
 
         int neg_lhs{-1};
-    
-        rbprint((neg_lhs << 1),
-                ("neg_lhs << 1 " + std::to_string(neg_lhs)));
+
+        rbprint((neg_lhs << 1), ("neg_lhs << 1 " + std::to_string(neg_lhs)));
     }
 
     return 0;
