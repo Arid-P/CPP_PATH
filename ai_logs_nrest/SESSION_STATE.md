@@ -1,7 +1,7 @@
 # Phase 3: Block 1 (C++) Session State
 
-- **Current Chat:** Chat 3.1.6 Complete (`DG-01..06` `[x]`, `SIM-01` `[x]`, `EM-01` `[x]` — `22/24` Block 1 atoms complete: `14/14` C++, `6/6` DG, `2/2` Simulators; `SD-01` & `Build 1` pending `3.1.7`)
-- **Current Checkpoint:** `3.1.6` Complete (Cold Diagnostic `5/5`, Gate `9/10` + `DG-02` Retest `2/2`) — Ready for `3.1.7` (`SD-01` & `Build 1`)
+- **Current Chat:** Chat 3.1.7 Complete (`SD-01` `[x]`, `Build 1` `[x]` — **`24/24` Block 1 atoms complete**: `14/14` C++, `6/6` DG, `2/2` Simulators, `SD-01`, `Build 1`)
+- **Current Checkpoint:** `3.1.7` Complete (Gate `7/7` first pass, `20/20` `binary_adder.cpp` vs `SIM1.cv` netlist parity + Part B edge checks) — Block 1 Closed, Ready for Block 2 (`CPP-14`)
 - **Checkpoints Done:**
   - P3-1 (CPP-01, CPP-02, Cold-Write Sum, Verification 7/7)
   - P3-2 (CPP-03, CPP-04 part 1, CPP-05, Narrowing Catch, Types Demo, Verification 7/7)
@@ -13,6 +13,7 @@
   - Chat 3.1.5 Part 2 (CPP-13 Warnings, Sanitizers & `gdb`: `r.cpp` bug hunt fixed to `402`, Verification 8/8 first pass after screencast proof)
   - Chat 3.1.5 Part 3 (CPP-08B Multi-file `.h`/`.hpp`/`.cpp`, Separate Compilation `-c`, ODR & Header Guards: `block_1/src/ops_demo/`, Verification 9/9 first pass; `Makefile` deferred to Block 2 `CPP-23`)
   - Chat 3.1.6 (`DG-01..06`, `SIM-01`, `EM-01`): Cold Diagnostic `5/5` (`DG-01`, `DG-04` `[x]`), C++ labs (`twos_comp_lab.cpp`, `bitmask_lab.cpp`, `shift_lab.cpp`, `nand_nor_lab.cpp`, `adder_lab.cpp` w/ `gdb -tui` debug), `SIM1.cv` (`4`-tab CircuitVerse RCA + screenshot), Wokwi `EM01` (`https://wokwi.com/projects/484870765921809409` + `EM1.png`), Gate `9/10` + `DG-02` Retest `2/2` (`6.5 hrs`).
+  - Chat 3.1.7 (`SD-01`, `Build 1`): Oral design interview transcribed to `block_1/notes/Design_B1.md` (`CMAIN` exception), `block_1/build/binary_adder.cpp` (bit-by-bit string adder, 4 input/buffer bugs fixed via Ladder C, `20/20` parity vs `block_1/SIM1.cv` netlist + Part B width/edge cases), `D43` `Design_B1.md` §9 archive, Gate `7/7` first pass (`4.0 hrs`).
 - **Atoms Achieved:**
   - CPP-01: Compilation pipeline (preprocess, compile, assemble, link), manual link with `g++ -c`, GCC verification.
   - CPP-02: `main()`, statements, `#include <iostream>`, `std::cout`, `std::cin`, cold-write sum program.
@@ -36,11 +37,15 @@
   - DG-06: Half adder, full adder (`HA1+HA2+OR`), `n`-bit ripple-carry adder, $O(n)$ delay, `C_n` vs `C_{n-1}^C_n` overflow (`adder_lab.cpp` w/ `gdb -tui` debug, handwritten 4-bit trace, Gate Q9).
   - SIM-01: CircuitVerse basic gates + `4`-NAND `XOR` + `HalfAdder` + `FullAdder` + `4`-bit ripple-carry adder (`block_1/SIM1.cv` + live subtraction screenshot `0101 + 1100 + 1 -> 0010, C4=1, V=0`, Gate Q9).
   - EM-01: Wokwi Arduino Uno + LED + `220 Ω` resistor + `pinMode`/`digitalWrite`/`delay` blink + reversed-polarity & no-resistor break checks (`https://wokwi.com/projects/484870765921809409`, `block_1/EM1.png`, `block_1/EM1_blink.ino`, Gate Q10).
+  - SD-01: One-page design doc before coding (`block_1/notes/Design_B1.md`, oral interview transcribed under `CMAIN` exception; 8-row Full Adder truth table, `C_i` equations, `std::array<std::string, 3>` pass-by-value contract, tradeoffs, 20-case plan; Gate Q1–Q2, Q7).
+  - Build 1: Binary adder, two ways (`block_1/build/binary_adder.cpp` arbitrary-width bit-by-bit string adder with zero built-in conversion + `block_1/SIM1.cv` 4-bit RCA; `20/20` Part A parity + Part B width/edge checks; Gate Q3–Q7).
+- **README Replacement (`D43`):**
+  - `README replacement (D43): block_1/notes/Cpp_Basics_B1.md, block_1/notes/Digitial_Num_Sys_B1.md, block_1/notes/Design_B1.md`
 - **Atoms Deferred:**
   - `Makefile`: Removed from `CPP-08B` and deferred to Block 2 (`CPP-23`).
 - **Atoms Partial:** None
 - **Q&A Files:** `ai_logs_nrest/qna_and_verification_bank.md`, `ai_logs_nrest/report/qna_solutions.md`
-- **Completion Report:** `ai_logs_nrest/report/chat_04_3_1_completion_report.md`, `ai_logs_nrest/report/chat_05_3_1_5_completion_report.md`, `ai_logs_nrest/report/chat_06_3_1_6_completion_report.md` (`3.1.6` complete)
-- **Reported Student Hours:** 30.6 hrs total [range 30.5–30.75 hrs] (Prior C++ 24.1 hrs + Chat 3.1.6: 6.5 hrs [`DG-01..06` 5.0 hrs, `SIM-01 + EM-01` 1.5 hrs])
-- **Next Checkpoint:** Phase 3, Block 1 `3.1.7` (`SD-01` one-page design doc + `Build 1` binary-string adder & 20-case CircuitVerse cross-verification).
-- **Open Issues:** Minor `p06` float formatting (`Mean: 20.5` vs `20.50`, deferred); `file_stats_summary.cpp` `update_logs` missing space before `sum=`; top half of `### 2.8` in `Cpp_Basics_B1.md` pre-existing compile-vs-link inaccuracies (learner-owned); CircuitVerse share link to be saved in learner's README/notes per `06` §3.
+- **Completion Report:** `ai_logs_nrest/report/chat_04_3_1_completion_report.md`, `ai_logs_nrest/report/chat_05_3_1_5_completion_report.md`, `ai_logs_nrest/report/chat_06_3_1_6_completion_report.md`, `ai_logs_nrest/report/chat_07_3_1_7_completion_report.md` (`3.1.7` / Block 1 complete)
+- **Reported Student Hours:** 34.6 hrs total [range 34.5–34.75 hrs] (Prior Block 1: 30.6 hrs + Chat 3.1.7: 4.0 hrs)
+- **Next Checkpoint:** Phase 3, Block 2 (`CPP-14` references vs values / `const` references + `CPP-15..23` including `Makefile`).
+- **Open Issues:** Minor `p06` float formatting (`Mean: 20.5` vs `20.50`, deferred); `file_stats_summary.cpp` `update_logs` missing space before `sum=`; top half of `### 2.8` in `Cpp_Basics_B1.md` pre-existing compile-vs-link inaccuracies (learner-owned); CircuitVerse share URL pending learner paste into `Design_B1.md` §9 (`SIM1.cv` `projectId: I57DN1YlUM5OXWFzHR2P`); `binary_adder.cpp` uses `std::tolower(inp[1])` without `#include <cctype>` (redundant since `'b'` is already validated lowercase).
